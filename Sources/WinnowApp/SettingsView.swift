@@ -92,6 +92,7 @@ struct ScanSettings: View {
     @Environment(AppModel.self) private var model
     @State private var cacheSize: UInt64?
     @State private var newItem = ""
+    @State private var confirmClear = false
 
     var body: some View {
         @Bindable var model = model
@@ -129,6 +130,21 @@ struct ScanSettings: View {
             }
 
             Section {
+                Toggle(L("Keep scan history"), isOn: $model.options.keepHistory)
+                HStack {
+                    Text(L("%@ scans", Fmt.number(model.records.count)))
+                    Spacer()
+                    Button(L("Clear History…")) { confirmClear = true }
+                        .disabled(model.records.isEmpty || model.job != nil)
+                }
+            } header: {
+                Text(L("History"))
+            } footer: {
+                Text(L("When off, results are kept only until Winnow quits."))
+                    .settingsFootnote()
+            }
+
+            Section {
                 ForEach(model.options.alwaysSkip, id: \.self) { item in
                     HStack {
                         Text(item).font(.body.monospaced())
@@ -157,6 +173,11 @@ struct ScanSettings: View {
             }
         }
         .formStyle(.grouped)
+        .confirmationDialog(L("Clear all scan history?"), isPresented: $confirmClear) {
+            Button(L("Clear History"), role: .destructive) { model.deleteAllRecords() }
+        } message: {
+            Text(L("Saved results are removed from this Mac. Files on disk and in staging folders are not touched."))
+        }
         .task { cacheSize = await Task.detached { HashCache.size() }.value }
     }
 

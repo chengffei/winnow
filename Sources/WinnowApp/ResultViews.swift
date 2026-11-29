@@ -38,19 +38,35 @@ struct DuplicatesView: View {
         let groups = visible(record)
         return HStack(spacing: 0) {
             VStack(spacing: 0) {
-                HStack {
-                    Text(sort.title)
-                    Spacer()
-                    Text(L("%@ marked", Fmt.number(record.markedFiles)))
+                VStack(spacing: 8) {
+                    FilterField(text: $query, prompt: L("Search names or paths"))
+                    HStack {
+                        Menu {
+                            Picker(L("Sort"), selection: $sort) {
+                                ForEach(SortKey.allCases, id: \.self) { Text($0.title).tag($0) }
+                            }
+                            .pickerStyle(.inline)
+                            .labelsHidden()
+                        } label: {
+                            Label(sort.title, systemImage: "arrow.up.arrow.down")
+                        }
+                        .menuStyle(.borderlessButton)
+                        .fixedSize()
+                        .help(L("Sort"))
+                        Spacer()
+                        AutoMarkMenu(id: id, rule: record.rule)
+                            .menuStyle(.borderlessButton)
+                            .fixedSize()
+                    }
+                    .font(.callout)
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
                 Divider()
                 if groups.isEmpty {
                     ContentUnavailableView(record.groups.isEmpty ? L("No duplicate files found") : L("No matching results"),
                                            systemImage: record.groups.isEmpty ? "checkmark.circle" : "magnifyingglass")
+                        .frame(maxHeight: .infinity)
                 } else {
                     List(groups, selection: $selected) { g in
                         GroupRow(group: g).tag(g.id)
@@ -59,6 +75,7 @@ struct DuplicatesView: View {
                 }
             }
             .frame(width: 340)
+            .frame(maxHeight: .infinity, alignment: .top)
             Divider()
             Group {
                 if let gid = selected ?? groups.first?.id, let g = record.groups.first(where: { $0.id == gid }) {
@@ -82,17 +99,6 @@ struct DuplicatesView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { ProcessBar(record: record) { showProcess = true } }
         .navigationTitle(L("Duplicate Files"))
         .navigationSubtitle(L("%@ groups · %@ can be freed", Fmt.number(record.groups.count), Fmt.bytes(record.reclaimable)))
-        .searchable(text: $query, placement: .toolbar, prompt: L("Search names or paths"))
-        .toolbar {
-            ToolbarItemGroup {
-                AutoMarkMenu(id: id, rule: record.rule)
-                Picker(L("Sort"), selection: $sort) {
-                    ForEach(SortKey.allCases, id: \.self) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .fixedSize()
-            }
-        }
         .sheet(isPresented: $showProcess) { ProcessSheet(id: id) }
         .onAppear { if selected == nil { selected = groups.first?.id } }
     }

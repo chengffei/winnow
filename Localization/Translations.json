@@ -1,13 +1,4 @@
 {
- "%@ can be freed": {
-  "de": "%@ freigebbar",
-  "es": "Se pueden liberar %@",
-  "fr": "%@ libérables",
-  "ja": "%@ を解放可能",
-  "ko": "%@ 확보 가능",
-  "zh-Hans": "可释放 %@",
-  "zh-Hant": "可釋放 %@"
- },
  "%@ candidates left, %@": {
   "de": "%@ Kandidaten übrig, %@",
   "es": "Quedan %@ candidatos, %@",
@@ -25,6 +16,15 @@
   "ko": "%@ 경과. 창을 닫아도 끝나면 알림을 보냅니다.",
   "zh-Hans": "已用 %@。可以关掉窗口，扫完会发通知。",
   "zh-Hant": "已用 %@。可以關掉視窗，掃完會發通知。"
+ },
+ "%@ empty folders": {
+  "de": "%@ leere Ordner",
+  "es": "%@ carpetas vacías",
+  "fr": "%@ dossiers vides",
+  "ja": "空のフォルダ %@ 件",
+  "ko": "빈 폴더 %@개",
+  "zh-Hans": "%@ 个空文件夹",
+  "zh-Hant": "%@ 個空資料夾"
  },
  "%@ empty folders marked": {
   "de": "%@ leere Ordner markiert",
@@ -134,15 +134,6 @@
   "zh-Hans": "%@ 个位置被跳过",
   "zh-Hant": "%@ 個位置被略過"
  },
- "%@ marked": {
-  "de": "%@ markiert",
-  "es": "%@ marcados",
-  "fr": "%@ marqués",
-  "ja": "%@ 件をマーク済み",
-  "ko": "%@개 표시됨",
-  "zh-Hans": "已标记 %@ 个",
-  "zh-Hant": "已標記 %@ 個"
- },
  "%@ of %@": {
   "de": "%@ von %@",
   "es": "%@ de %@",
@@ -160,6 +151,15 @@
   "ko": "후보 %@ / %@",
   "zh-Hans": "%@ / %@ 个候选",
   "zh-Hant": "%@ / %@ 個候選"
+ },
+ "%@ scans": {
+  "de": "%@ Scans",
+  "es": "%@ análisis",
+  "fr": "%@ analyses",
+  "ja": "%@ 件のスキャン",
+  "ko": "스캔 %@회",
+  "zh-Hans": "%@ 次扫描",
+  "zh-Hant": "%@ 次掃描"
  },
  "%@ · %@ · %ld copies with identical content": {
   "de": "%@ · %@ · %ld Kopien mit identischem Inhalt",
@@ -198,22 +198,22 @@
   "zh-Hant": "%@：%ld 組重複，可釋放 %@"
  },
  "%ld Files Here": {
-  "zh-Hans": "这里有 %ld 个文件",
-  "zh-Hant": "這裡有 %ld 個檔案",
+  "de": "%ld Dateien hier",
+  "es": "%ld archivos aquí",
+  "fr": "%ld fichiers ici",
   "ja": "ここに %ld 個のファイル",
   "ko": "여기에 파일 %ld개",
-  "fr": "%ld fichiers ici",
-  "de": "%ld Dateien hier",
-  "es": "%ld archivos aquí"
+  "zh-Hans": "这里有 %ld 个文件",
+  "zh-Hant": "這裡有 %ld 個檔案"
  },
  "%ld changed since they were found": {
-  "zh-Hans": "%ld 个在查找后有变动",
-  "zh-Hant": "%ld 個在尋找後有變動",
+  "de": "%ld seit der Suche geändert",
+  "es": "%ld cambiaron desde la búsqueda",
+  "fr": "%ld modifiés depuis la recherche",
   "ja": "%ld 個は検索後に変更された",
   "ko": "%ld개는 찾은 뒤 변경됨",
-  "fr": "%ld modifiés depuis la recherche",
-  "de": "%ld seit der Suche geändert",
-  "es": "%ld cambiaron desde la búsqueda"
+  "zh-Hans": "%ld 个在查找后有变动",
+  "zh-Hant": "%ld 個在尋找後有變動"
  },
  "%ld copies · %@ each": {
   "de": "%ld Kopien · je %@",
@@ -225,49 +225,49 @@
   "zh-Hant": "%ld 份 · 每份 %@"
  },
  "%ld files": {
-  "zh-Hans": "%ld 个文件",
-  "zh-Hant": "%ld 個檔案",
+  "de": "%ld Dateien",
+  "es": "%ld archivos",
+  "fr": "%ld fichiers",
   "ja": "%ld 個",
   "ko": "%ld개",
-  "fr": "%ld fichiers",
-  "de": "%ld Dateien",
-  "es": "%ld archivos"
+  "zh-Hans": "%ld 个文件",
+  "zh-Hant": "%ld 個檔案"
  },
  "%ld files found.": {
-  "zh-Hans": "找到 %ld 个文件。",
-  "zh-Hant": "找到 %ld 個檔案。",
+  "de": "%ld Dateien gefunden.",
+  "es": "%ld archivos encontrados.",
+  "fr": "%ld fichiers trouvés.",
   "ja": "%ld 個のファイルが見つかりました。",
   "ko": "파일 %ld개를 찾았습니다.",
-  "fr": "%ld fichiers trouvés.",
-  "de": "%ld Dateien gefunden.",
-  "es": "%ld archivos encontrados."
+  "zh-Hans": "找到 %ld 个文件。",
+  "zh-Hant": "找到 %ld 個檔案。"
  },
  "%ld files found; %ld are left out because of a name problem.": {
-  "zh-Hans": "找到 %ld 个文件，其中 %ld 个因名称问题不改。",
-  "zh-Hant": "找到 %ld 個檔案，其中 %ld 個因名稱問題不改。",
+  "de": "%ld Dateien gefunden; %ld bleiben wegen eines Namensproblems außen vor.",
+  "es": "%ld archivos encontrados; %ld se excluyen por un problema de nombre.",
+  "fr": "%ld fichiers trouvés ; %ld sont exclus à cause d’un problème de nom.",
   "ja": "%ld 個見つかりました。うち %ld 個は名前の問題で除外します。",
   "ko": "파일 %ld개를 찾았습니다. 그중 %ld개는 이름 문제로 제외됩니다.",
-  "fr": "%ld fichiers trouvés ; %ld sont exclus à cause d’un problème de nom.",
-  "de": "%ld Dateien gefunden; %ld bleiben wegen eines Namensproblems außen vor.",
-  "es": "%ld archivos encontrados; %ld se excluyen por un problema de nombre."
+  "zh-Hans": "找到 %ld 个文件，其中 %ld 个因名称问题不改。",
+  "zh-Hant": "找到 %ld 個檔案，其中 %ld 個因名稱問題不改。"
  },
  "%ld files match, the first %ld are listed; %ld ticked.": {
-  "zh-Hans": "匹配 %ld 个文件，只列出前 %ld 个；已勾选 %ld 个。",
-  "zh-Hant": "符合 %ld 個檔案，只列出前 %ld 個；已勾選 %ld 個。",
+  "de": "%ld Dateien passen, die ersten %ld sind aufgeführt; %ld markiert.",
+  "es": "%ld archivos coinciden, se muestran los primeros %ld; %ld marcados.",
+  "fr": "%ld fichiers correspondent, les %ld premiers sont affichés ; %ld cochés.",
   "ja": "%ld 個が一致、先頭 %ld 個を表示。%ld 個をチェック済み。",
   "ko": "%ld개 일치, 처음 %ld개만 표시. %ld개 선택됨.",
-  "fr": "%ld fichiers correspondent, les %ld premiers sont affichés ; %ld cochés.",
-  "de": "%ld Dateien passen, die ersten %ld sind aufgeführt; %ld markiert.",
-  "es": "%ld archivos coinciden, se muestran los primeros %ld; %ld marcados."
+  "zh-Hans": "匹配 %ld 个文件，只列出前 %ld 个；已勾选 %ld 个。",
+  "zh-Hant": "符合 %ld 個檔案，只列出前 %ld 個；已勾選 %ld 個。"
  },
  "%ld files match; %ld ticked.": {
-  "zh-Hans": "匹配 %ld 个文件；已勾选 %ld 个。",
-  "zh-Hant": "符合 %ld 個檔案；已勾選 %ld 個。",
+  "de": "%ld Dateien passen; %ld markiert.",
+  "es": "%ld archivos coinciden; %ld marcados.",
+  "fr": "%ld fichiers correspondent ; %ld cochés.",
   "ja": "%ld 個が一致。%ld 個をチェック済み。",
   "ko": "%ld개 일치. %ld개 선택됨.",
-  "fr": "%ld fichiers correspondent ; %ld cochés.",
-  "de": "%ld Dateien passen; %ld markiert.",
-  "es": "%ld archivos coinciden; %ld marcados."
+  "zh-Hans": "匹配 %ld 个文件；已勾选 %ld 个。",
+  "zh-Hant": "符合 %ld 個檔案；已勾選 %ld 個。"
  },
  "%ld folders excluded": {
   "de": "%ld Ordner ausgeschlossen",
@@ -279,49 +279,49 @@
   "zh-Hant": "排除 %ld 個資料夾"
  },
  "%ld folders found.": {
-  "zh-Hans": "找到 %ld 个文件夹。",
-  "zh-Hant": "找到 %ld 個資料夾。",
+  "de": "%ld Ordner gefunden.",
+  "es": "%ld carpetas encontradas.",
+  "fr": "%ld dossiers trouvés.",
   "ja": "%ld 個のフォルダが見つかりました。",
   "ko": "폴더 %ld개를 찾았습니다.",
-  "fr": "%ld dossiers trouvés.",
-  "de": "%ld Ordner gefunden.",
-  "es": "%ld carpetas encontradas."
+  "zh-Hans": "找到 %ld 个文件夹。",
+  "zh-Hant": "找到 %ld 個資料夾。"
  },
  "%ld set aside": {
-  "zh-Hans": "另有 %ld 个进暂存",
-  "zh-Hant": "另有 %ld 個進暫存",
+  "de": "%ld beiseitegelegt",
+  "es": "%ld apartados",
+  "fr": "%ld mis de côté",
   "ja": "ほか %ld 個は一時保管",
   "ko": "%ld개는 보관",
-  "fr": "%ld mis de côté",
-  "de": "%ld beiseitegelegt",
-  "es": "%ld apartados"
+  "zh-Hans": "另有 %ld 个进暂存",
+  "zh-Hant": "另有 %ld 個進暫存"
  },
  "%ld small leftovers were set aside in the staging folder.": {
-  "zh-Hans": "%ld 个小杂项文件已移到暂存文件夹。",
-  "zh-Hant": "%ld 個小雜項檔案已移到暫存資料夾。",
+  "de": "%ld kleine Nebendateien in den Zwischenordner gelegt.",
+  "es": "%ld archivos menores apartados en la carpeta provisional.",
+  "fr": "%ld petits fichiers annexes mis de côté dans le dossier de transit.",
   "ja": "小さなファイル %ld 個を一時保管フォルダへ移しました。",
   "ko": "작은 파일 %ld개를 보관 폴더로 옮겼습니다.",
-  "fr": "%ld petits fichiers annexes mis de côté dans le dossier de transit.",
-  "de": "%ld kleine Nebendateien in den Zwischenordner gelegt.",
-  "es": "%ld archivos menores apartados en la carpeta provisional."
+  "zh-Hans": "%ld 个小杂项文件已移到暂存文件夹。",
+  "zh-Hant": "%ld 個小雜項檔案已移到暫存資料夾。"
  },
  "%ld the drive refused to move, perhaps because a file is open": {
-  "zh-Hans": "%ld 个被磁盘拒绝移动，可能有文件正被打开",
-  "zh-Hant": "%ld 個被磁碟拒絕移動，可能有檔案正被開啟",
+  "de": "%ld vom Laufwerk abgelehnt, vielleicht weil eine Datei geöffnet ist",
+  "es": "%ld rechazados por el disco, quizá porque hay un archivo abierto",
+  "fr": "%ld refusés par le disque, peut-être parce qu’un fichier est ouvert",
   "ja": "%ld 個はドライブが移動を拒否（ファイルが開かれている可能性）",
   "ko": "%ld개는 드라이브가 이동을 거부함(파일이 열려 있을 수 있음)",
-  "fr": "%ld refusés par le disque, peut-être parce qu’un fichier est ouvert",
-  "de": "%ld vom Laufwerk abgelehnt, vielleicht weil eine Datei geöffnet ist",
-  "es": "%ld rechazados por el disco, quizá porque hay un archivo abierto"
+  "zh-Hans": "%ld 个被磁盘拒绝移动，可能有文件正被打开",
+  "zh-Hant": "%ld 個被磁碟拒絕移動，可能有檔案正被開啟"
  },
  "%ld would take a name already in use": {
-  "zh-Hans": "%ld 个的新名称已被占用",
-  "zh-Hant": "%ld 個的新名稱已被占用",
+  "de": "%ld bekämen einen bereits vergebenen Namen",
+  "es": "%ld tomarían un nombre ya en uso",
+  "fr": "%ld prendraient un nom déjà utilisé",
   "ja": "%ld 個は名前がすでに使われている",
   "ko": "%ld개는 이름이 이미 사용 중",
-  "fr": "%ld prendraient un nom déjà utilisé",
-  "de": "%ld bekämen einen bereits vergebenen Namen",
-  "es": "%ld tomarían un nombre ya en uso"
+  "zh-Hans": "%ld 个的新名称已被占用",
+  "zh-Hant": "%ld 個的新名稱已被占用"
  },
  "1 folder excluded": {
   "de": "1 Ordner ausgeschlossen",
@@ -342,13 +342,13 @@
   "zh-Hant": "8 KB（預設）"
  },
  "A file whose name is already in the destination gets a number added, so nothing is replaced.": {
-  "zh-Hans": "目标位置已有同名文件时，会在名称后加数字，不会覆盖。",
-  "zh-Hant": "目標位置已有同名檔案時，會在名稱後加數字，不會覆蓋。",
+  "de": "Ist der Name am Ziel schon vergeben, wird eine Nummer angehängt; nichts wird ersetzt.",
+  "es": "Si el nombre ya existe en el destino, se añade un número; no se reemplaza nada.",
+  "fr": "Si le nom existe déjà dans la destination, un numéro est ajouté ; rien n’est remplacé.",
   "ja": "移動先に同名のファイルがある場合は名前に番号を付け、置き換えはしません。",
   "ko": "대상에 같은 이름이 있으면 이름 뒤에 번호를 붙이며, 덮어쓰지 않습니다.",
-  "fr": "Si le nom existe déjà dans la destination, un numéro est ajouté ; rien n’est remplacé.",
-  "de": "Ist der Name am Ziel schon vergeben, wird eine Nummer angehängt; nichts wird ersetzt.",
-  "es": "Si el nombre ya existe en el destino, se añade un número; no se reemplaza nada."
+  "zh-Hans": "目标位置已有同名文件时，会在名称后加数字，不会覆盖。",
+  "zh-Hant": "目標位置已有同名檔案時，會在名稱後加數字，不會覆蓋。"
  },
  "Add": {
   "de": "Hinzufügen",
@@ -360,13 +360,13 @@
   "zh-Hant": "加入"
  },
  "Add %ld Texts": {
-  "zh-Hans": "添加 %ld 段文字",
-  "zh-Hant": "加入 %ld 段文字",
+  "de": "%ld Texte hinzufügen",
+  "es": "Añadir %ld textos",
+  "fr": "Ajouter %ld textes",
   "ja": "%ld 個を追加",
   "ko": "%ld개 추가",
-  "fr": "Ajouter %ld textes",
-  "de": "%ld Texte hinzufügen",
-  "es": "Añadir %ld textos"
+  "zh-Hans": "添加 %ld 段文字",
+  "zh-Hant": "加入 %ld 段文字"
  },
  "Add Location…": {
   "de": "Ort hinzufügen …",
@@ -387,49 +387,49 @@
   "zh-Hant": "先加入要掃描的位置。"
  },
  "Add a location to search in.": {
-  "zh-Hans": "先添加要查找的位置。",
-  "zh-Hant": "先加入要尋找的位置。",
+  "de": "Füge einen Ort zum Durchsuchen hinzu.",
+  "es": "Añade una ubicación donde buscar.",
+  "fr": "Ajoutez un emplacement où chercher.",
   "ja": "検索する場所を追加してください。",
   "ko": "검색할 위치를 추가하세요.",
-  "fr": "Ajoutez un emplacement où chercher.",
-  "de": "Füge einen Ort zum Durchsuchen hinzu.",
-  "es": "Añade una ubicación donde buscar."
+  "zh-Hans": "先添加要查找的位置。",
+  "zh-Hant": "先加入要尋找的位置。"
  },
  "Add a location, then click Find Folders.": {
-  "zh-Hans": "添加位置，再点「查找文件夹」。",
-  "zh-Hant": "加入位置，再按「尋找資料夾」。",
+  "de": "Ort hinzufügen, dann „Ordner suchen“ klicken.",
+  "es": "Añade una ubicación y pulsa Buscar carpetas.",
+  "fr": "Ajoutez un emplacement, puis cliquez sur Rechercher.",
   "ja": "場所を追加して「フォルダを検索」を押します。",
   "ko": "위치를 추가한 뒤 ‘폴더 찾기’를 누르세요.",
-  "fr": "Ajoutez un emplacement, puis cliquez sur Rechercher.",
-  "de": "Ort hinzufügen, dann „Ordner suchen“ klicken.",
-  "es": "Añade una ubicación y pulsa Buscar carpetas."
+  "zh-Hans": "添加位置，再点「查找文件夹」。",
+  "zh-Hant": "加入位置，再按「尋找資料夾」。"
  },
  "Add a location, type the text, then click Find Files.": {
-  "zh-Hans": "添加位置，输入文字，再点「查找文件」。",
-  "zh-Hant": "加入位置，輸入文字，再按「尋找檔案」。",
+  "de": "Ort hinzufügen, Text eingeben, dann „Dateien suchen“ klicken.",
+  "es": "Añade una ubicación, escribe el texto y pulsa Buscar archivos.",
+  "fr": "Ajoutez un emplacement, saisissez le texte, puis cliquez sur Rechercher.",
   "ja": "場所を追加し、文字を入力して「ファイルを検索」を押します。",
   "ko": "위치를 추가하고 텍스트를 입력한 뒤 ‘파일 찾기’를 누르세요.",
-  "fr": "Ajoutez un emplacement, saisissez le texte, puis cliquez sur Rechercher.",
-  "de": "Ort hinzufügen, Text eingeben, dann „Dateien suchen“ klicken.",
-  "es": "Añade una ubicación, escribe el texto y pulsa Buscar archivos."
+  "zh-Hans": "添加位置，输入文字，再点「查找文件」。",
+  "zh-Hant": "加入位置，輸入文字，再按「尋找檔案」。"
  },
  "Add to Favorites": {
-  "zh-Hans": "加入收藏",
-  "zh-Hant": "加入喜好項目",
+  "de": "Zu Favoriten hinzufügen",
+  "es": "Añadir a favoritos",
+  "fr": "Ajouter aux favoris",
   "ja": "お気に入りに追加",
   "ko": "즐겨찾기에 추가",
-  "fr": "Ajouter aux favoris",
-  "de": "Zu Favoriten hinzufügen",
-  "es": "Añadir a favoritos"
+  "zh-Hans": "加入收藏",
+  "zh-Hant": "加入喜好項目"
  },
  "Add to Favorites…": {
-  "zh-Hans": "加入收藏…",
-  "zh-Hant": "加入喜好項目…",
+  "de": "Zu Favoriten hinzufügen…",
+  "es": "Añadir a favoritos…",
+  "fr": "Ajouter aux favoris…",
   "ja": "お気に入りに追加…",
   "ko": "즐겨찾기에 추가…",
-  "fr": "Ajouter aux favoris…",
-  "de": "Zu Favoriten hinzufügen…",
-  "es": "Añadir a favoritos…"
+  "zh-Hans": "加入收藏…",
+  "zh-Hant": "加入喜好項目…"
  },
  "All": {
   "de": "Alle",
@@ -441,13 +441,13 @@
   "zh-Hant": "全部"
  },
  "All cores": {
-  "zh-Hans": "全部核心",
-  "zh-Hant": "全部核心",
+  "de": "Alle Kerne",
+  "es": "Todos los núcleos",
+  "fr": "Tous les cœurs",
   "ja": "すべてのコア",
   "ko": "모든 코어",
-  "fr": "Tous les cœurs",
-  "de": "Alle Kerne",
-  "es": "Todos los núcleos"
+  "zh-Hans": "全部核心",
+  "zh-Hant": "全部核心"
  },
  "Allow Winnow there, then scan again. Permissions on a network drive are set on the NAS.": {
   "de": "Winnow dort erlauben und erneut scannen. Rechte auf Netzlaufwerken werden am NAS eingestellt.",
@@ -459,13 +459,13 @@
   "zh-Hant": "給 Winnow 授權後重新掃描。網路磁碟上的權限要在 NAS 上改。"
  },
  "Always Skip": {
-  "zh-Hans": "始终跳过",
-  "zh-Hant": "一律略過",
+  "de": "Immer überspringen",
+  "es": "Omitir siempre",
+  "fr": "Toujours ignorer",
   "ja": "常にスキップ",
   "ko": "항상 건너뛰기",
-  "fr": "Toujours ignorer",
-  "de": "Immer überspringen",
-  "es": "Omitir siempre"
+  "zh-Hans": "始终跳过",
+  "zh-Hant": "一律略過"
  },
  "Another scan is running. Start a new one when it finishes.": {
   "de": "Ein anderer Scan läuft. Starte einen neuen, wenn er fertig ist.",
@@ -486,13 +486,13 @@
   "zh-Hant": "不限"
  },
  "Applies to every scan. A plain name skips any file or folder with that name. Trash, caches and NAS recycle bins are always skipped.": {
-  "zh-Hans": "对所有扫描生效。只写名称会跳过所有同名文件和文件夹。废纸篓、缓存和 NAS 回收站始终跳过。",
-  "zh-Hant": "對所有掃描生效。只寫名稱會略過所有同名檔案和檔案夾。垃圾桶、快取和 NAS 資源回收筒一律略過。",
+  "de": "Gilt für jeden Scan. Ein einfacher Name überspringt jede Datei und jeden Ordner mit diesem Namen. Papierkorb, Caches und NAS-Papierkörbe werden immer übersprungen.",
+  "es": "Se aplica a todos los análisis. Un nombre simple omite cualquier archivo o carpeta con ese nombre. La papelera, las cachés y las papeleras del NAS siempre se omiten.",
+  "fr": "S’applique à toutes les analyses. Un simple nom ignore tout fichier ou dossier portant ce nom. La corbeille, les caches et les corbeilles du NAS sont toujours ignorés.",
   "ja": "すべてのスキャンに適用されます。名前だけを書くと、その名前のファイルとフォルダをすべてスキップします。ゴミ箱、キャッシュ、NAS のごみ箱は常にスキップされます。",
   "ko": "모든 스캔에 적용됩니다. 이름만 쓰면 같은 이름의 파일과 폴더를 모두 건너뜁니다. 휴지통, 캐시, NAS 휴지통은 항상 건너뜁니다.",
-  "fr": "S’applique à toutes les analyses. Un simple nom ignore tout fichier ou dossier portant ce nom. La corbeille, les caches et les corbeilles du NAS sont toujours ignorés.",
-  "de": "Gilt für jeden Scan. Ein einfacher Name überspringt jede Datei und jeden Ordner mit diesem Namen. Papierkorb, Caches und NAS-Papierkörbe werden immer übersprungen.",
-  "es": "Se aplica a todos los análisis. Un nombre simple omite cualquier archivo o carpeta con ese nombre. La papelera, las cachés y las papeleras del NAS siempre se omiten."
+  "zh-Hans": "对所有扫描生效。只写名称会跳过所有同名文件和文件夹。废纸篓、缓存和 NAS 回收站始终跳过。",
+  "zh-Hant": "對所有掃描生效。只寫名稱會略過所有同名檔案和檔案夾。垃圾桶、快取和 NAS 資源回收筒一律略過。"
  },
  "Archives & Installers": {
   "de": "Archive und Installer",
@@ -576,22 +576,22 @@
   "zh-Hant": "按大小和檔名"
  },
  "Cache": {
-  "zh-Hans": "缓存",
-  "zh-Hant": "快取",
+  "de": "Cache",
+  "es": "Caché",
+  "fr": "Cache",
   "ja": "キャッシュ",
   "ko": "캐시",
-  "fr": "Cache",
-  "de": "Cache",
-  "es": "Caché"
+  "zh-Hans": "缓存",
+  "zh-Hant": "快取"
  },
  "Cache size": {
-  "zh-Hans": "缓存大小",
-  "zh-Hant": "快取大小",
+  "de": "Cache-Größe",
+  "es": "Tamaño de la caché",
+  "fr": "Taille du cache",
   "ja": "キャッシュのサイズ",
   "ko": "캐시 크기",
-  "fr": "Taille du cache",
-  "de": "Cache-Größe",
-  "es": "Tamaño de la caché"
+  "zh-Hans": "缓存大小",
+  "zh-Hant": "快取大小"
  },
  "Cancel": {
   "de": "Abbrechen",
@@ -612,22 +612,22 @@
   "zh-Hant": "無法復原。需要輸入「%@」確認。"
  },
  "Check": {
-  "zh-Hans": "勾选",
-  "zh-Hant": "勾選",
+  "de": "Markieren",
+  "es": "Marcar",
+  "fr": "Cocher",
   "ja": "チェックを入れる",
   "ko": "선택",
-  "fr": "Cocher",
-  "de": "Markieren",
-  "es": "Marcar"
+  "zh-Hans": "勾选",
+  "zh-Hant": "勾選"
  },
  "Check All": {
-  "zh-Hans": "全选",
-  "zh-Hant": "全選",
+  "de": "Alle markieren",
+  "es": "Marcar todo",
+  "fr": "Tout cocher",
   "ja": "すべてチェック",
   "ko": "모두 선택",
-  "fr": "Tout cocher",
-  "de": "Alle markieren",
-  "es": "Marcar todo"
+  "zh-Hans": "全选",
+  "zh-Hant": "全選"
  },
  "Checking each marked item again…": {
   "de": "Jedes markierte Objekt wird erneut geprüft …",
@@ -648,22 +648,22 @@
   "zh-Hant": "檢查每個資料夾裡有沒有檔案"
  },
  "Choose": {
-  "zh-Hans": "选择",
-  "zh-Hant": "選擇",
+  "de": "Wählen",
+  "es": "Elegir",
+  "fr": "Choisir",
   "ja": "選択",
   "ko": "선택",
-  "fr": "Choisir",
-  "de": "Wählen",
-  "es": "Elegir"
+  "zh-Hans": "选择",
+  "zh-Hant": "選擇"
  },
  "Choose Destination…": {
-  "zh-Hans": "选择目标位置…",
-  "zh-Hant": "選擇目標位置…",
+  "de": "Ziel wählen…",
+  "es": "Elegir destino…",
+  "fr": "Choisir la destination…",
   "ja": "移動先を選択…",
   "ko": "대상 선택…",
-  "fr": "Choisir la destination…",
-  "de": "Ziel wählen…",
-  "es": "Elegir destino…"
+  "zh-Hans": "选择目标位置…",
+  "zh-Hant": "選擇目標位置…"
  },
  "Choose folders inside “%@” to skip": {
   "de": "Ordner in „%@“ wählen, die übersprungen werden",
@@ -675,13 +675,13 @@
   "zh-Hant": "選「%@」裡掃描時要略過的資料夾"
  },
  "Choose the folder to move the files into": {
-  "zh-Hans": "选择要把文件移到的文件夹",
-  "zh-Hant": "選擇要把檔案移到的資料夾",
+  "de": "Wähle den Ordner, in den die Dateien sollen",
+  "es": "Elige la carpeta a la que mover los archivos",
+  "fr": "Choisissez le dossier où déplacer les fichiers",
   "ja": "ファイルの移動先フォルダを選択",
   "ko": "파일을 옮길 폴더를 고르세요",
-  "fr": "Choisissez le dossier où déplacer les fichiers",
-  "de": "Wähle den Ordner, in den die Dateien sollen",
-  "es": "Elige la carpeta a la que mover los archivos"
+  "zh-Hans": "选择要把文件移到的文件夹",
+  "zh-Hant": "選擇要把檔案移到的資料夾"
  },
  "Clean up %@ items?": {
   "de": "%@ Objekte aufräumen?",
@@ -693,31 +693,58 @@
   "zh-Hant": "處理 %@ 項？"
  },
  "Clear": {
-  "zh-Hans": "清除",
-  "zh-Hant": "清除",
+  "de": "Löschen",
+  "es": "Borrar",
+  "fr": "Effacer",
   "ja": "消去",
   "ko": "지우기",
-  "fr": "Effacer",
-  "de": "Löschen",
-  "es": "Borrar"
+  "zh-Hans": "清除",
+  "zh-Hant": "清除"
  },
  "Clear All": {
-  "zh-Hans": "全部清除",
-  "zh-Hant": "全部清除",
+  "de": "Alle entfernen",
+  "es": "Borrar todo",
+  "fr": "Tout effacer",
   "ja": "すべて消去",
   "ko": "모두 지우기",
-  "fr": "Tout effacer",
-  "de": "Alle entfernen",
-  "es": "Borrar todo"
+  "zh-Hans": "全部清除",
+  "zh-Hant": "全部清除"
  },
  "Clear Cache": {
-  "zh-Hans": "清除缓存",
-  "zh-Hant": "清除快取",
+  "de": "Cache leeren",
+  "es": "Vaciar caché",
+  "fr": "Vider le cache",
   "ja": "キャッシュを消去",
   "ko": "캐시 지우기",
-  "fr": "Vider le cache",
-  "de": "Cache leeren",
-  "es": "Vaciar caché"
+  "zh-Hans": "清除缓存",
+  "zh-Hant": "清除快取"
+ },
+ "Clear History": {
+  "de": "Verlauf löschen",
+  "es": "Borrar historial",
+  "fr": "Effacer l’historique",
+  "ja": "履歴を消去",
+  "ko": "기록 지우기",
+  "zh-Hans": "清除历史",
+  "zh-Hant": "清除歷史"
+ },
+ "Clear History…": {
+  "de": "Verlauf löschen …",
+  "es": "Borrar historial…",
+  "fr": "Effacer l’historique…",
+  "ja": "履歴を消去…",
+  "ko": "기록 지우기…",
+  "zh-Hans": "清除历史…",
+  "zh-Hant": "清除歷史…"
+ },
+ "Clear all scan history?": {
+  "de": "Gesamten Scanverlauf löschen?",
+  "es": "¿Borrar todo el historial de análisis?",
+  "fr": "Effacer tout l’historique des analyses ?",
+  "ja": "スキャン履歴をすべて消去しますか？",
+  "ko": "모든 스캔 기록을 지울까요?",
+  "zh-Hans": "清除全部扫描历史？",
+  "zh-Hant": "清除全部掃描歷史？"
  },
  "Collect files": {
   "de": "Dateien sammeln",
@@ -801,13 +828,22 @@
   "zh-Hant": "內容沒有逐位元組核對，處理前建議打開確認。"
  },
  "Current Name": {
-  "zh-Hans": "当前名称",
-  "zh-Hant": "目前名稱",
+  "de": "Aktueller Name",
+  "es": "Nombre actual",
+  "fr": "Nom actuel",
   "ja": "現在の名前",
   "ko": "현재 이름",
-  "fr": "Nom actuel",
-  "de": "Aktueller Name",
-  "es": "Nombre actual"
+  "zh-Hans": "当前名称",
+  "zh-Hant": "目前名稱"
+ },
+ "Date": {
+  "de": "Datum",
+  "es": "Fecha",
+  "fr": "Date",
+  "ja": "日時",
+  "ko": "날짜",
+  "zh-Hans": "时间",
+  "zh-Hant": "時間"
  },
  "Delete %@ Items": {
   "de": "%@ Objekte löschen",
@@ -963,13 +999,13 @@
   "zh-Hant": "很快出結果，但同名同大小不一定相同，只適合先摸底。"
  },
  "Favorites": {
-  "zh-Hans": "收藏",
-  "zh-Hant": "喜好項目",
+  "de": "Favoriten",
+  "es": "Favoritos",
+  "fr": "Favoris",
   "ja": "お気に入り",
   "ko": "즐겨찾기",
-  "fr": "Favoris",
-  "de": "Favoriten",
-  "es": "Favoritos"
+  "zh-Hans": "收藏",
+  "zh-Hant": "喜好項目"
  },
  "File": {
   "de": "Datei",
@@ -999,31 +1035,31 @@
   "zh-Hant": "檔案類型"
  },
  "Files are moved, not copied. Undo puts them back.": {
-  "zh-Hans": "文件是移动而非复制，撤销可放回原处。",
-  "zh-Hant": "檔案是移動而非拷貝，還原可放回原處。",
+  "de": "Dateien werden verschoben, nicht kopiert. Widerrufen legt sie zurück.",
+  "es": "Los archivos se mueven, no se copian. Deshacer los devuelve.",
+  "fr": "Les fichiers sont déplacés, pas copiés. Annuler les remet en place.",
   "ja": "ファイルはコピーではなく移動します。取り消すと元に戻ります。",
   "ko": "파일은 복사가 아니라 이동됩니다. 취소하면 제자리로 돌아갑니다.",
-  "fr": "Les fichiers sont déplacés, pas copiés. Annuler les remet en place.",
-  "de": "Dateien werden verschoben, nicht kopiert. Widerrufen legt sie zurück.",
-  "es": "Los archivos se mueven, no se copian. Deshacer los devuelve."
+  "zh-Hans": "文件是移动而非复制，撤销可放回原处。",
+  "zh-Hant": "檔案是移動而非拷貝，還原可放回原處。"
  },
  "Files are renamed in place. Undo puts the old names back.": {
-  "zh-Hans": "文件原地改名，撤销可恢复原名。",
-  "zh-Hant": "檔案原地改名，還原可恢復原名。",
+  "de": "Dateien werden an Ort und Stelle umbenannt. Widerrufen stellt die alten Namen wieder her.",
+  "es": "Los archivos se renombran en su sitio. Deshacer recupera los nombres anteriores.",
+  "fr": "Les fichiers sont renommés sur place. Annuler rétablit les anciens noms.",
   "ja": "ファイルはその場で名称変更されます。取り消すと元の名前に戻ります。",
   "ko": "파일은 제자리에서 이름이 바뀝니다. 취소하면 원래 이름으로 돌아갑니다.",
-  "fr": "Les fichiers sont renommés sur place. Annuler rétablit les anciens noms.",
-  "de": "Dateien werden an Ort und Stelle umbenannt. Widerrufen stellt die alten Namen wieder her.",
-  "es": "Los archivos se renombran en su sitio. Deshacer recupera los nombres anteriores."
+  "zh-Hans": "文件原地改名，撤销可恢复原名。",
+  "zh-Hant": "檔案原地改名，還原可恢復原名。"
  },
  "Files that have not changed are not read again on the next scan. Clear the cache if results look out of date.": {
-  "zh-Hans": "没变过的文件下次扫描不再重读。结果看起来过时，就清除缓存。",
-  "zh-Hant": "沒變過的檔案下次掃描不再重讀。結果看起來過時，就清除快取。",
+  "de": "Unveränderte Dateien werden beim nächsten Scan nicht erneut gelesen. Leere den Cache, wenn Ergebnisse veraltet wirken.",
+  "es": "Los archivos sin cambios no se vuelven a leer en el siguiente análisis. Vacía la caché si los resultados parecen desactualizados.",
+  "fr": "Les fichiers inchangés ne sont pas relus à l’analyse suivante. Videz le cache si les résultats semblent périmés.",
   "ja": "変更のないファイルは次回のスキャンで読み直しません。結果が古いと感じたらキャッシュを消去してください。",
   "ko": "변경되지 않은 파일은 다음 스캔에서 다시 읽지 않습니다. 결과가 오래된 것 같으면 캐시를 지우세요.",
-  "fr": "Les fichiers inchangés ne sont pas relus à l’analyse suivante. Videz le cache si les résultats semblent périmés.",
-  "de": "Unveränderte Dateien werden beim nächsten Scan nicht erneut gelesen. Leere den Cache, wenn Ergebnisse veraltet wirken.",
-  "es": "Los archivos sin cambios no se vuelven a leer en el siguiente análisis. Vacía la caché si los resultados parecen desactualizados."
+  "zh-Hans": "没变过的文件下次扫描不再重读。结果看起来过时，就清除缓存。",
+  "zh-Hant": "沒變過的檔案下次掃描不再重讀。結果看起來過時，就清除快取。"
  },
  "Files with exactly the same content": {
   "de": "Dateien mit identischem Inhalt",
@@ -1034,23 +1070,32 @@
   "zh-Hans": "内容完全一样的文件",
   "zh-Hant": "內容完全一樣的檔案"
  },
+ "Fills New Scan with these locations and settings": {
+  "de": "Übernimmt diese Orte und Einstellungen in einen neuen Scan",
+  "es": "Rellena un nuevo análisis con estas ubicaciones y ajustes",
+  "fr": "Reprend ces emplacements et réglages dans une nouvelle analyse",
+  "ja": "この場所と設定で新規スキャンを準備します",
+  "ko": "이 위치와 설정으로 새 스캔을 채웁니다",
+  "zh-Hans": "把这些位置和设置填进新建扫描",
+  "zh-Hant": "把這些位置和設定填進新增掃描"
+ },
  "Find Files": {
-  "zh-Hans": "查找文件",
-  "zh-Hant": "尋找檔案",
+  "de": "Dateien suchen",
+  "es": "Buscar archivos",
+  "fr": "Rechercher",
   "ja": "ファイルを検索",
   "ko": "파일 찾기",
-  "fr": "Rechercher",
-  "de": "Dateien suchen",
-  "es": "Buscar archivos"
+  "zh-Hans": "查找文件",
+  "zh-Hant": "尋找檔案"
  },
  "Find Folders": {
-  "zh-Hans": "查找文件夹",
-  "zh-Hant": "尋找資料夾",
+  "de": "Ordner suchen",
+  "es": "Buscar carpetas",
+  "fr": "Rechercher",
   "ja": "フォルダを検索",
   "ko": "폴더 찾기",
-  "fr": "Rechercher",
-  "de": "Ordner suchen",
-  "es": "Buscar carpetas"
+  "zh-Hans": "查找文件夹",
+  "zh-Hant": "尋找資料夾"
  },
  "Find empty folders": {
   "de": "Leere Ordner suchen",
@@ -1062,22 +1107,22 @@
   "zh-Hant": "找空資料夾"
  },
  "Finds files by name or type in the locations, then moves the ones you tick into one folder.": {
-  "zh-Hans": "在这些位置里按名称或类型查找文件，再把勾选的移到同一个文件夹。",
-  "zh-Hant": "在這些位置裡按名稱或類型尋找檔案，再把勾選的移到同一個資料夾。",
+  "de": "Sucht in den Orten Dateien nach Name oder Typ und verschiebt die markierten in einen Ordner.",
+  "es": "Busca archivos por nombre o tipo en las ubicaciones y mueve los que marques a una sola carpeta.",
+  "fr": "Cherche des fichiers par nom ou par type dans les emplacements, puis déplace ceux que vous cochez dans un même dossier.",
   "ja": "これらの場所から名前や種類でファイルを探し、チェックしたものを 1 つのフォルダへ移動します。",
   "ko": "이 위치들에서 이름이나 종류로 파일을 찾아, 선택한 것을 한 폴더로 옮깁니다.",
-  "fr": "Cherche des fichiers par nom ou par type dans les emplacements, puis déplace ceux que vous cochez dans un même dossier.",
-  "de": "Sucht in den Orten Dateien nach Name oder Typ und verschiebt die markierten in einen Ordner.",
-  "es": "Busca archivos por nombre o tipo en las ubicaciones y mueve los que marques a una sola carpeta."
+  "zh-Hans": "在这些位置里按名称或类型查找文件，再把勾选的移到同一个文件夹。",
+  "zh-Hant": "在這些位置裡按名稱或類型尋找檔案，再把勾選的移到同一個資料夾。"
  },
  "Finds files whose names contain any of the texts and takes them all out. Nothing changes until you click Rename.": {
-  "zh-Hans": "找出文件名含有任一段文字的文件，把这些文字全部删掉。点「重命名」之前不会改动任何文件。",
-  "zh-Hant": "找出檔名含有任一段文字的檔案，把這些文字全部刪掉。按「重新命名」之前不會改動任何檔案。",
+  "de": "Findet Dateien, deren Name einen der Texte enthält, und entfernt alle. Erst „Umbenennen“ ändert etwas.",
+  "es": "Busca archivos cuyo nombre contiene alguno de los textos y los quita todos. Nada cambia hasta que pulses Renombrar.",
+  "fr": "Trouve les fichiers dont le nom contient l’un des textes et les retire tous. Rien ne change avant de cliquer sur Renommer.",
   "ja": "いずれかの文字を名前に含むファイルを探し、それらをすべて取り除きます。「名称変更」を押すまで何も変わりません。",
   "ko": "이름에 텍스트 중 하나라도 들어 있는 파일을 찾아 모두 지웁니다. ‘이름 변경’을 누르기 전에는 아무것도 바뀌지 않습니다.",
-  "fr": "Trouve les fichiers dont le nom contient l’un des textes et les retire tous. Rien ne change avant de cliquer sur Renommer.",
-  "de": "Findet Dateien, deren Name einen der Texte enthält, und entfernt alle. Erst „Umbenennen“ ändert etwas.",
-  "es": "Busca archivos cuyo nombre contiene alguno de los textos y los quita todos. Nada cambia hasta que pulses Renombrar."
+  "zh-Hans": "找出文件名含有任一段文字的文件，把这些文字全部删掉。点「重命名」之前不会改动任何文件。",
+  "zh-Hant": "找出檔名含有任一段文字的檔案，把這些文字全部刪掉。按「重新命名」之前不會改動任何檔案。"
  },
  "Finds folders that only wrap one folder or a few files, and moves what is inside out.": {
   "de": "Findet Ordner, die nur einen Ordner oder wenige Dateien umhüllen, und holt den Inhalt heraus.",
@@ -1088,14 +1133,23 @@
   "zh-Hans": "找出只包着一个文件夹或几个文件的文件夹，把里面的内容移出来。",
   "zh-Hant": "找出只包著一個資料夾或幾個檔案的資料夾，把裡面的內容移出來。"
  },
+ "Finished scans appear here. Open one to see its results again, or scan the same locations again.": {
+  "de": "Abgeschlossene Scans erscheinen hier. Öffne einen, um die Ergebnisse erneut zu sehen, oder scanne dieselben Orte noch einmal.",
+  "es": "Los análisis terminados aparecen aquí. Abre uno para volver a ver sus resultados o analiza de nuevo las mismas ubicaciones.",
+  "fr": "Les analyses terminées apparaissent ici. Ouvrez-en une pour revoir ses résultats ou relancez-la sur les mêmes emplacements.",
+  "ja": "完了したスキャンがここに表示されます。開いて結果を見直したり、同じ設定でもう一度スキャンしたりできます。",
+  "ko": "완료된 스캔이 여기에 표시됩니다. 열어서 결과를 다시 보거나 같은 설정으로 다시 스캔할 수 있습니다.",
+  "zh-Hans": "完成的扫描会出现在这里。打开可再看结果，也可以用同样的设置再扫一次。",
+  "zh-Hant": "完成的掃描會出現在這裡。打開可再看結果，也可以用同樣的設定再掃一次。"
+ },
  "Folder": {
-  "zh-Hans": "文件夹",
-  "zh-Hant": "資料夾",
+  "de": "Ordner",
+  "es": "Carpeta",
+  "fr": "Dossier",
   "ja": "フォルダ",
   "ko": "폴더",
-  "fr": "Dossier",
-  "de": "Ordner",
-  "es": "Carpeta"
+  "zh-Hans": "文件夹",
+  "zh-Hant": "資料夾"
  },
  "Folders holding only files count, up to: %ld": {
   "de": "Auch Ordner nur mit Dateien, höchstens: %ld",
@@ -1115,14 +1169,23 @@
   "zh-Hans": "里面什么都没有",
   "zh-Hant": "裡面什麼都沒有"
  },
+ "Found": {
+  "de": "Gefunden",
+  "es": "Resultados",
+  "fr": "Résultats",
+  "ja": "結果",
+  "ko": "결과",
+  "zh-Hans": "结果",
+  "zh-Hant": "結果"
+ },
  "General": {
-  "zh-Hans": "通用",
-  "zh-Hant": "一般",
+  "de": "Allgemein",
+  "es": "General",
+  "fr": "Général",
   "ja": "一般",
   "ko": "일반",
-  "fr": "Général",
-  "de": "Allgemein",
-  "es": "General"
+  "zh-Hans": "通用",
+  "zh-Hant": "一般"
  },
  "Groups you changed by hand are never overwritten": {
   "de": "Von Hand geänderte Gruppen werden nie überschrieben",
@@ -1134,13 +1197,31 @@
   "zh-Hant": "手動改過的組不會被自動標記覆蓋"
  },
  "Half the cores": {
-  "zh-Hans": "一半核心",
-  "zh-Hant": "一半核心",
+  "de": "Die Hälfte der Kerne",
+  "es": "La mitad de los núcleos",
+  "fr": "La moitié des cœurs",
   "ja": "半分のコア",
   "ko": "코어 절반",
-  "fr": "La moitié des cœurs",
-  "de": "Die Hälfte der Kerne",
-  "es": "La mitad de los núcleos"
+  "zh-Hans": "一半核心",
+  "zh-Hant": "一半核心"
+ },
+ "History": {
+  "de": "Verlauf",
+  "es": "Historial",
+  "fr": "Historique",
+  "ja": "履歴",
+  "ko": "기록",
+  "zh-Hans": "历史记录",
+  "zh-Hant": "歷史記錄"
+ },
+ "History is off. New results are kept only until Winnow quits; staged files can still be found in the staging folder.": {
+  "de": "Der Verlauf ist aus. Neue Ergebnisse bleiben nur bis zum Beenden von Winnow erhalten; zwischengelagerte Dateien liegen weiter im Zwischenordner.",
+  "es": "El historial está desactivado. Los nuevos resultados solo se conservan hasta cerrar Winnow; los archivos apartados siguen en la carpeta de espera.",
+  "fr": "L’historique est désactivé. Les nouveaux résultats ne sont conservés que jusqu’à la fermeture de Winnow ; les fichiers mis de côté restent dans le dossier d’attente.",
+  "ja": "履歴はオフです。新しい結果は Winnow を終了するまでしか残りません。一時保管したファイルは一時保管フォルダに残ります。",
+  "ko": "기록이 꺼져 있습니다. 새 결과는 Winnow를 종료할 때까지만 남으며, 임시 보관한 파일은 임시 보관 폴더에 그대로 있습니다.",
+  "zh-Hans": "历史记录已关闭。新结果只保留到退出 Winnow；暂存的文件仍在暂存文件夹里。",
+  "zh-Hant": "歷史記錄已關閉。新結果只保留到結束 Winnow；暫存的檔案仍在暫存資料夾裡。"
  },
  "How to Compare Duplicates": {
   "de": "Wie Duplikate vergleichen",
@@ -1170,22 +1251,22 @@
   "zh-Hant": "進行中"
  },
  "In a folder with several files, those under a tenth the size of the largest, such as links, notes and promo clips, do not move out with it. They go to a dated staging folder at the top of the drive, where you can delete them later. Subtitles named like the main file stay with it.": {
-  "zh-Hans": "文件夹里有多个文件时，不到最大文件十分之一的小文件（链接、说明、宣传片等）不随主文件移出，而是移到磁盘顶层带日期的暂存文件夹，之后可自行删除。与主文件同名的字幕会跟着主文件。",
-  "zh-Hant": "資料夾裡有多個檔案時，不到最大檔案十分之一的小檔案（連結、說明、宣傳片等）不隨主檔案移出，而是移到磁碟頂層帶日期的暫存資料夾，之後可自行刪除。與主檔案同名的字幕會跟著主檔案。",
+  "de": "In einem Ordner mit mehreren Dateien bleiben jene unter einem Zehntel der größten (Links, Notizen, Werbeclips) nicht bei ihr. Sie kommen in einen datierten Zwischenordner auf oberster Ebene des Laufwerks und lassen sich später löschen. Untertitel, die wie die Hauptdatei heißen, bleiben bei ihr.",
+  "es": "En una carpeta con varios archivos, los que no llegan a una décima parte del mayor (enlaces, notas, clips promocionales) no salen con él. Van a una carpeta provisional con fecha en la raíz del disco, que puedes eliminar después. Los subtítulos con el nombre del archivo principal lo acompañan.",
+  "fr": "Dans un dossier à plusieurs fichiers, ceux qui font moins d’un dixième du plus gros (liens, notes, clips promotionnels) ne sortent pas avec lui. Ils vont dans un dossier de transit daté à la racine du disque, que vous pourrez supprimer plus tard. Les sous-titres nommés comme le fichier principal le suivent.",
   "ja": "複数のファイルがあるフォルダでは、最大のファイルの 10 分の 1 未満のもの（リンク、メモ、宣伝動画など）は一緒に移動せず、ドライブ最上位の日付付き一時保管フォルダへ移します。あとで削除できます。メインのファイルと同じ名前の字幕は一緒に移動します。",
   "ko": "파일이 여러 개인 폴더에서 가장 큰 파일의 10분의 1보다 작은 파일(링크, 메모, 홍보 영상 등)은 함께 옮기지 않고, 드라이브 최상위의 날짜가 붙은 보관 폴더로 옮깁니다. 나중에 지울 수 있습니다. 주 파일과 이름이 같은 자막은 함께 옮깁니다.",
-  "fr": "Dans un dossier à plusieurs fichiers, ceux qui font moins d’un dixième du plus gros (liens, notes, clips promotionnels) ne sortent pas avec lui. Ils vont dans un dossier de transit daté à la racine du disque, que vous pourrez supprimer plus tard. Les sous-titres nommés comme le fichier principal le suivent.",
-  "de": "In einem Ordner mit mehreren Dateien bleiben jene unter einem Zehntel der größten (Links, Notizen, Werbeclips) nicht bei ihr. Sie kommen in einen datierten Zwischenordner auf oberster Ebene des Laufwerks und lassen sich später löschen. Untertitel, die wie die Hauptdatei heißen, bleiben bei ihr.",
-  "es": "En una carpeta con varios archivos, los que no llegan a una décima parte del mayor (enlaces, notas, clips promocionales) no salen con él. Van a una carpeta provisional con fecha en la raíz del disco, que puedes eliminar después. Los subtítulos con el nombre del archivo principal lo acompañan."
+  "zh-Hans": "文件夹里有多个文件时，不到最大文件十分之一的小文件（链接、说明、宣传片等）不随主文件移出，而是移到磁盘顶层带日期的暂存文件夹，之后可自行删除。与主文件同名的字幕会跟着主文件。",
+  "zh-Hant": "資料夾裡有多個檔案時，不到最大檔案十分之一的小檔案（連結、說明、宣傳片等）不隨主檔案移出，而是移到磁碟頂層帶日期的暫存資料夾，之後可自行刪除。與主檔案同名的字幕會跟著主檔案。"
  },
  "Include subfolders": {
-  "zh-Hans": "包含子文件夹",
-  "zh-Hant": "包含子資料夾",
+  "de": "Unterordner einbeziehen",
+  "es": "Incluir subcarpetas",
+  "fr": "Inclure les sous-dossiers",
   "ja": "サブフォルダを含める",
   "ko": "하위 폴더 포함",
-  "fr": "Inclure les sous-dossiers",
-  "de": "Unterordner einbeziehen",
-  "es": "Incluir subcarpetas"
+  "zh-Hans": "包含子文件夹",
+  "zh-Hant": "包含子資料夾"
  },
  "Item to Move": {
   "de": "Zu verschiebendes Objekt",
@@ -1222,6 +1303,15 @@
   "ko": "유지",
   "zh-Hans": "保留",
   "zh-Hant": "保留"
+ },
+ "Keep scan history": {
+  "de": "Scanverlauf speichern",
+  "es": "Guardar historial de análisis",
+  "fr": "Conserver l’historique des analyses",
+  "ja": "スキャン履歴を保存",
+  "ko": "스캔 기록 저장",
+  "zh-Hans": "记录扫描历史",
+  "zh-Hant": "記錄掃描歷史"
  },
  "Keep the copy with the shortest path": {
   "de": "Die Kopie mit dem kürzesten Pfad behalten",
@@ -1260,13 +1350,13 @@
   "zh-Hant": "每組保留最早的一份（推薦，原件通常最早）"
  },
  "Language": {
-  "zh-Hans": "语言",
-  "zh-Hant": "語言",
+  "de": "Sprache",
+  "es": "Idioma",
+  "fr": "Langue",
   "ja": "言語",
   "ko": "언어",
-  "fr": "Langue",
-  "de": "Sprache",
-  "es": "Idioma"
+  "zh-Hans": "语言",
+  "zh-Hant": "語言"
  },
  "Listing files": {
   "de": "Dateien werden aufgelistet",
@@ -1276,6 +1366,15 @@
   "ko": "파일 목록 작성 중",
   "zh-Hans": "正在列出文件",
   "zh-Hant": "正在列出檔案"
+ },
+ "Locations": {
+  "de": "Orte",
+  "es": "Ubicaciones",
+  "fr": "Emplacements",
+  "ja": "場所",
+  "ko": "위치",
+  "zh-Hans": "位置",
+  "zh-Hant": "位置"
  },
  "Looking for duplicate files": {
   "de": "Suche nach doppelten Dateien",
@@ -1296,13 +1395,13 @@
   "zh-Hant": "正在找空資料夾"
  },
  "Looks through the file names here for texts many of them share, such as site tags.": {
-  "zh-Hans": "在这些位置的文件名里找出很多文件共有的文字，比如网站标签。",
-  "zh-Hant": "在這些位置的檔名裡找出很多檔案共有的文字，比如網站標籤。",
+  "de": "Sucht in den Dateinamen nach Texten, die viele gemeinsam haben, etwa Website-Kennzeichnungen.",
+  "es": "Busca en los nombres de archivo textos que muchos comparten, como etiquetas de sitios.",
+  "fr": "Cherche dans les noms de fichiers les textes que beaucoup partagent, comme les mentions de sites.",
   "ja": "ここのファイル名から、多くに共通する文字列（サイトのタグなど）を探します。",
   "ko": "이 위치의 파일 이름에서 여러 파일에 공통된 문구(사이트 태그 등)를 찾습니다.",
-  "fr": "Cherche dans les noms de fichiers les textes que beaucoup partagent, comme les mentions de sites.",
-  "de": "Sucht in den Dateinamen nach Texten, die viele gemeinsam haben, etwa Website-Kennzeichnungen.",
-  "es": "Busca en los nombres de archivo textos que muchos comparten, como etiquetas de sitios."
+  "zh-Hans": "在这些位置的文件名里找出很多文件共有的文字，比如网站标签。",
+  "zh-Hant": "在這些位置的檔名裡找出很多檔案共有的文字，比如網站標籤。"
  },
  "Mark All": {
   "de": "Alle markieren",
@@ -1323,13 +1422,13 @@
   "zh-Hant": "按「%@」自動標記。手動改過的組不會被再次自動標記覆蓋。"
  },
  "Match System": {
-  "zh-Hans": "跟随系统",
-  "zh-Hant": "跟隨系統",
+  "de": "Wie System",
+  "es": "Igual que el sistema",
+  "fr": "Comme le système",
   "ja": "システムに合わせる",
   "ko": "시스템 설정 따르기",
-  "fr": "Comme le système",
-  "de": "Wie System",
-  "es": "Igual que el sistema"
+  "zh-Hans": "跟随系统",
+  "zh-Hant": "跟隨系統"
  },
  "Minimum size": {
   "de": "Mindestgröße",
@@ -1377,13 +1476,13 @@
   "zh-Hant": "移動 %@ 項"
  },
  "Move %ld Files": {
-  "zh-Hans": "移动 %ld 个文件",
-  "zh-Hant": "移動 %ld 個檔案",
+  "de": "%ld Dateien verschieben",
+  "es": "Mover %ld archivos",
+  "fr": "Déplacer %ld fichiers",
   "ja": "%ld 個のファイルを移動",
   "ko": "파일 %ld개 이동",
-  "fr": "Déplacer %ld fichiers",
-  "de": "%ld Dateien verschieben",
-  "es": "Mover %ld archivos"
+  "zh-Hans": "移动 %ld 个文件",
+  "zh-Hant": "移動 %ld 個檔案"
  },
  "Move %ld Items": {
   "de": "%ld Objekte verschieben",
@@ -1395,13 +1494,13 @@
   "zh-Hant": "移動 %ld 項"
  },
  "Move emptied folders to the Trash": {
-  "zh-Hans": "变空的外层文件夹移到废纸篓",
-  "zh-Hant": "變空的外層資料夾移到垃圾桶",
+  "de": "Geleerte Ordner in den Papierkorb",
+  "es": "Mover carpetas vaciadas a la papelera",
+  "fr": "Placer les dossiers vidés dans la corbeille",
   "ja": "空になったフォルダをゴミ箱へ",
   "ko": "비게 된 폴더는 휴지통으로",
-  "fr": "Placer les dossiers vidés dans la corbeille",
-  "de": "Geleerte Ordner in den Papierkorb",
-  "es": "Mover carpetas vaciadas a la papelera"
+  "zh-Hans": "变空的外层文件夹移到废纸篓",
+  "zh-Hant": "變空的外層資料夾移到垃圾桶"
  },
  "Move to Trash": {
   "de": "In den Papierkorb legen",
@@ -1440,40 +1539,40 @@
   "zh-Hant": "已移到暫存資料夾 %@ 項，釋放 %@。"
  },
  "Moved %ld files back.": {
-  "zh-Hans": "已放回 %ld 个文件。",
-  "zh-Hant": "已放回 %ld 個檔案。",
+  "de": "%ld Dateien zurückgelegt.",
+  "es": "%ld archivos devueltos.",
+  "fr": "%ld fichiers remis en place.",
   "ja": "%ld 個のファイルを元に戻しました。",
   "ko": "파일 %ld개를 되돌렸습니다.",
-  "fr": "%ld fichiers remis en place.",
-  "de": "%ld Dateien zurückgelegt.",
-  "es": "%ld archivos devueltos."
+  "zh-Hans": "已放回 %ld 个文件。",
+  "zh-Hant": "已放回 %ld 個檔案。"
  },
  "Moved %ld files back; %ld could not be restored.": {
-  "zh-Hans": "已放回 %ld 个文件；%ld 个无法恢复。",
-  "zh-Hant": "已放回 %ld 個檔案；%ld 個無法恢復。",
+  "de": "%ld Dateien zurückgelegt; %ld ließen sich nicht wiederherstellen.",
+  "es": "%ld archivos devueltos; %ld no se pudieron restaurar.",
+  "fr": "%ld fichiers remis en place ; %ld n’ont pas pu l’être.",
   "ja": "%ld 個を元に戻しました。%ld 個は戻せませんでした。",
   "ko": "파일 %ld개를 되돌렸습니다. %ld개는 되돌리지 못했습니다.",
-  "fr": "%ld fichiers remis en place ; %ld n’ont pas pu l’être.",
-  "de": "%ld Dateien zurückgelegt; %ld ließen sich nicht wiederherstellen.",
-  "es": "%ld archivos devueltos; %ld no se pudieron restaurar."
+  "zh-Hans": "已放回 %ld 个文件；%ld 个无法恢复。",
+  "zh-Hant": "已放回 %ld 個檔案；%ld 個無法恢復。"
  },
  "Moved %ld files to %@.": {
-  "zh-Hans": "已把 %ld 个文件移到「%@」。",
-  "zh-Hant": "已把 %ld 個檔案移到「%@」。",
+  "de": "%ld Dateien nach „%@“ verschoben.",
+  "es": "%ld archivos movidos a «%@».",
+  "fr": "%ld fichiers déplacés vers « %@ ».",
   "ja": "%ld 個のファイルを「%@」へ移動しました。",
   "ko": "파일 %ld개를 ‘%@’(으)로 옮겼습니다.",
-  "fr": "%ld fichiers déplacés vers « %@ ».",
-  "de": "%ld Dateien nach „%@“ verschoben.",
-  "es": "%ld archivos movidos a «%@»."
+  "zh-Hans": "已把 %ld 个文件移到「%@」。",
+  "zh-Hant": "已把 %ld 個檔案移到「%@」。"
  },
  "Moved %ld files to %@; %ld could not be moved.": {
-  "zh-Hans": "已把 %ld 个文件移到「%@」；%ld 个没能移动。",
-  "zh-Hant": "已把 %ld 個檔案移到「%@」；%ld 個沒能移動。",
+  "de": "%ld Dateien nach „%@“ verschoben; %ld ließen sich nicht verschieben.",
+  "es": "%ld archivos movidos a «%@»; %ld no se pudieron mover.",
+  "fr": "%ld fichiers déplacés vers « %@ » ; %ld n’ont pas pu l’être.",
   "ja": "%ld 個を「%@」へ移動しました。%ld 個は移動できませんでした。",
   "ko": "파일 %ld개를 ‘%@’(으)로 옮겼습니다. %ld개는 옮기지 못했습니다.",
-  "fr": "%ld fichiers déplacés vers « %@ » ; %ld n’ont pas pu l’être.",
-  "de": "%ld Dateien nach „%@“ verschoben; %ld ließen sich nicht verschieben.",
-  "es": "%ld archivos movidos a «%@»; %ld no se pudieron mover."
+  "zh-Hans": "已把 %ld 个文件移到「%@」；%ld 个没能移动。",
+  "zh-Hant": "已把 %ld 個檔案移到「%@」；%ld 個沒能移動。"
  },
  "Moved %ld items back.": {
   "de": "%ld Objekte zurückgelegt.",
@@ -1503,22 +1602,22 @@
   "zh-Hant": "已移動 %ld 項。"
  },
  "Moves the ticked files to a dated staging folder at the top of their drive, keeping their folders. Nothing is deleted; remove the staging folder yourself once you are sure.": {
-  "zh-Hans": "把勾选的文件移到所在磁盘顶层带日期的暂存文件夹，保留原目录结构。不会删除任何东西；确认无误后自行删除暂存文件夹。",
-  "zh-Hant": "把勾選的檔案移到所在磁碟頂層帶日期的暫存資料夾，保留原目錄結構。不會刪除任何東西；確認無誤後自行刪除暫存資料夾。",
+  "de": "Verschiebt die markierten Dateien in einen datierten Zwischenordner auf oberster Ebene ihres Laufwerks, samt Ordnerstruktur. Nichts wird gelöscht; entferne den Zwischenordner selbst, wenn du sicher bist.",
+  "es": "Mueve los archivos marcados a una carpeta provisional con fecha en la raíz de su disco, conservando sus carpetas. No se elimina nada; borra tú la carpeta provisional cuando estés seguro.",
+  "fr": "Déplace les fichiers cochés dans un dossier de transit daté à la racine de leur disque, en gardant leurs dossiers. Rien n’est supprimé ; supprimez vous-même ce dossier une fois sûr.",
   "ja": "チェックしたファイルを、同じドライブ最上位の日付付き一時保管フォルダへ、フォルダ構成を保ったまま移します。何も削除しません。問題なければ一時保管フォルダを自分で削除してください。",
   "ko": "선택한 파일을 같은 드라이브 최상위의 날짜가 붙은 보관 폴더로, 폴더 구조를 유지한 채 옮깁니다. 아무것도 삭제하지 않으며, 확인 후 보관 폴더를 직접 지우세요.",
-  "fr": "Déplace les fichiers cochés dans un dossier de transit daté à la racine de leur disque, en gardant leurs dossiers. Rien n’est supprimé ; supprimez vous-même ce dossier une fois sûr.",
-  "de": "Verschiebt die markierten Dateien in einen datierten Zwischenordner auf oberster Ebene ihres Laufwerks, samt Ordnerstruktur. Nichts wird gelöscht; entferne den Zwischenordner selbst, wenn du sicher bist.",
-  "es": "Mueve los archivos marcados a una carpeta provisional con fecha en la raíz de su disco, conservando sus carpetas. No se elimina nada; borra tú la carpeta provisional cuando estés seguro."
+  "zh-Hans": "把勾选的文件移到所在磁盘顶层带日期的暂存文件夹，保留原目录结构。不会删除任何东西；确认无误后自行删除暂存文件夹。",
+  "zh-Hant": "把勾選的檔案移到所在磁碟頂層帶日期的暫存資料夾，保留原目錄結構。不會刪除任何東西；確認無誤後自行刪除暫存資料夾。"
  },
  "Moving %ld of %ld…": {
-  "zh-Hans": "正在移动第 %ld 个，共 %ld 个…",
-  "zh-Hant": "正在移動第 %ld 個，共 %ld 個…",
+  "de": "%ld von %ld wird verschoben…",
+  "es": "Moviendo %ld de %ld…",
+  "fr": "Déplacement %ld sur %ld…",
   "ja": "%ld / %ld を移動中…",
   "ko": "%ld/%ld 이동 중…",
-  "fr": "Déplacement %ld sur %ld…",
-  "de": "%ld von %ld wird verschoben…",
-  "es": "Moviendo %ld de %ld…"
+  "zh-Hans": "正在移动第 %ld 个，共 %ld 个…",
+  "zh-Hant": "正在移動第 %ld 個，共 %ld 個…"
  },
  "Music": {
   "de": "Musik",
@@ -1530,13 +1629,13 @@
   "zh-Hant": "音樂"
  },
  "Name": {
-  "zh-Hans": "名称",
-  "zh-Hant": "名稱",
+  "de": "Name",
+  "es": "Nombre",
+  "fr": "Nom",
   "ja": "名前",
   "ko": "이름",
-  "fr": "Nom",
-  "de": "Name",
-  "es": "Nombre"
+  "zh-Hans": "名称",
+  "zh-Hant": "名稱"
  },
  "Name After Moving": {
   "de": "Name nach dem Verschieben",
@@ -1557,31 +1656,31 @@
   "zh-Hant": "用原上層資料夾的名稱命名"
  },
  "Name or pattern, e.g. node_modules or *.tmp": {
-  "zh-Hans": "名称或通配符，如 node_modules 或 *.tmp",
-  "zh-Hant": "名稱或萬用字元，如 node_modules 或 *.tmp",
+  "de": "Name oder Muster, z. B. node_modules oder *.tmp",
+  "es": "Nombre o patrón, p. ej. node_modules o *.tmp",
+  "fr": "Nom ou motif, p. ex. node_modules ou *.tmp",
   "ja": "名前またはパターン（例：node_modules、*.tmp）",
   "ko": "이름 또는 패턴(예: node_modules, *.tmp)",
-  "fr": "Nom ou motif, p. ex. node_modules ou *.tmp",
-  "de": "Name oder Muster, z. B. node_modules oder *.tmp",
-  "es": "Nombre o patrón, p. ej. node_modules o *.tmp"
+  "zh-Hans": "名称或通配符，如 node_modules 或 *.tmp",
+  "zh-Hant": "名稱或萬用字元，如 node_modules 或 *.tmp"
  },
  "Name taken": {
-  "zh-Hans": "名称已占用",
-  "zh-Hant": "名稱已被使用",
+  "de": "Name vergeben",
+  "es": "Nombre en uso",
+  "fr": "Nom déjà pris",
   "ja": "名前が使用中",
   "ko": "이름 중복",
-  "fr": "Nom déjà pris",
-  "de": "Name vergeben",
-  "es": "Nombre en uso"
+  "zh-Hans": "名称已占用",
+  "zh-Hant": "名稱已被使用"
  },
  "Name would be empty": {
-  "zh-Hans": "名称会变空",
-  "zh-Hant": "名稱會變空",
+  "de": "Name wäre leer",
+  "es": "Nombre vacío",
+  "fr": "Nom vide",
   "ja": "名前が空になる",
   "ko": "이름이 비게 됨",
-  "fr": "Nom vide",
-  "de": "Name wäre leer",
-  "es": "Nombre vacío"
+  "zh-Hans": "名称会变空",
+  "zh-Hant": "名稱會變空"
  },
  "Narrow down by size": {
   "de": "Nach Größe eingrenzen",
@@ -1602,13 +1701,13 @@
   "zh-Hant": "篩選候選"
  },
  "Nested Folders": {
-  "zh-Hans": "套娃文件夹",
-  "zh-Hant": "套娃資料夾",
+  "de": "Verschachtelte Ordner",
+  "es": "Carpetas anidadas",
+  "fr": "Dossiers imbriqués",
   "ja": "入れ子フォルダ",
   "ko": "중첩 폴더",
-  "fr": "Dossiers imbriqués",
-  "de": "Verschachtelte Ordner",
-  "es": "Carpetas anidadas"
+  "zh-Hans": "套娃文件夹",
+  "zh-Hant": "套娃資料夾"
  },
  "Network Drive": {
   "de": "Netzlaufwerk",
@@ -1629,13 +1728,13 @@
   "zh-Hant": "網路磁碟不支援垃圾桶，選了會直接刪除，所以這裡不可選。"
  },
  "New Name": {
-  "zh-Hans": "新名称",
-  "zh-Hant": "新名稱",
+  "de": "Neuer Name",
+  "es": "Nombre nuevo",
+  "fr": "Nouveau nom",
   "ja": "新しい名前",
   "ko": "새 이름",
-  "fr": "Nouveau nom",
-  "de": "Neuer Name",
-  "es": "Nombre nuevo"
+  "zh-Hans": "新名称",
+  "zh-Hant": "新名稱"
  },
  "New Scan": {
   "de": "Neuer Scan",
@@ -1656,13 +1755,13 @@
   "zh-Hant": "沒有權限"
  },
  "No Matches": {
-  "zh-Hans": "没有匹配",
-  "zh-Hant": "沒有符合項目",
+  "de": "Keine Treffer",
+  "es": "Sin coincidencias",
+  "fr": "Aucune correspondance",
   "ja": "一致なし",
   "ko": "일치 항목 없음",
-  "fr": "Aucune correspondance",
-  "de": "Keine Treffer",
-  "es": "Sin coincidencias"
+  "zh-Hans": "没有匹配",
+  "zh-Hant": "沒有符合項目"
  },
  "No duplicate files found": {
   "de": "Keine doppelten Dateien gefunden",
@@ -1683,22 +1782,22 @@
   "zh-Hant": "沒有找到空資料夾"
  },
  "No file here matches. Words separated by spaces must all be in the name.": {
-  "zh-Hans": "没有匹配的文件。用空格分开的词必须都出现在名称里。",
-  "zh-Hant": "沒有符合的檔案。用空格分開的詞必須都出現在名稱裡。",
+  "de": "Keine Datei passt. Durch Leerzeichen getrennte Wörter müssen alle im Namen vorkommen.",
+  "es": "Ningún archivo coincide. Las palabras separadas por espacios deben estar todas en el nombre.",
+  "fr": "Aucun fichier ne correspond. Les mots séparés par des espaces doivent tous figurer dans le nom.",
   "ja": "一致するファイルはありません。空白で区切った語はすべて名前に含まれている必要があります。",
   "ko": "일치하는 파일이 없습니다. 공백으로 나눈 단어는 모두 이름에 있어야 합니다.",
-  "fr": "Aucun fichier ne correspond. Les mots séparés par des espaces doivent tous figurer dans le nom.",
-  "de": "Keine Datei passt. Durch Leerzeichen getrennte Wörter müssen alle im Namen vorkommen.",
-  "es": "Ningún archivo coincide. Las palabras separadas por espacios deben estar todas en el nombre."
+  "zh-Hans": "没有匹配的文件。用空格分开的词必须都出现在名称里。",
+  "zh-Hant": "沒有符合的檔案。用空格分開的詞必須都出現在名稱裡。"
  },
  "No file name contains %@.": {
-  "zh-Hans": "没有文件名包含 %@。",
-  "zh-Hant": "沒有檔名包含 %@。",
+  "de": "Kein Dateiname enthält %@.",
+  "es": "Ningún nombre de archivo contiene %@.",
+  "fr": "Aucun nom de fichier ne contient %@.",
   "ja": "%@ を含むファイル名はありません。",
   "ko": "%@이(가) 들어간 파일 이름이 없습니다.",
-  "fr": "Aucun nom de fichier ne contient %@.",
-  "de": "Kein Dateiname enthält %@.",
-  "es": "Ningún nombre de archivo contiene %@."
+  "zh-Hans": "没有文件名包含 %@。",
+  "zh-Hant": "沒有檔名包含 %@。"
  },
  "No folder here only wraps one folder or a few files.": {
   "de": "Hier umhüllt kein Ordner nur einen Ordner oder wenige Dateien.",
@@ -1745,14 +1844,23 @@
   "zh-Hans": "没有进行中的扫描",
   "zh-Hant": "沒有進行中的掃描"
  },
+ "No scans yet": {
+  "de": "Noch keine Scans",
+  "es": "Aún no hay análisis",
+  "fr": "Aucune analyse pour l’instant",
+  "ja": "まだスキャンがありません",
+  "ko": "아직 스캔 기록이 없습니다",
+  "zh-Hans": "还没有扫描记录",
+  "zh-Hant": "還沒有掃描記錄"
+ },
  "No text is shared by enough file names here.": {
-  "zh-Hans": "这里没有足够多文件共有的文字。",
-  "zh-Hant": "這裡沒有足夠多檔案共有的文字。",
+  "de": "Kein Text kommt hier in genügend Dateinamen vor.",
+  "es": "Ningún texto aparece aquí en suficientes nombres de archivo.",
+  "fr": "Aucun texte n’est partagé par assez de noms de fichiers ici.",
   "ja": "十分な数のファイル名に共通する文字列はありません。",
   "ko": "충분히 많은 파일 이름에 공통된 문구가 없습니다.",
-  "fr": "Aucun texte n’est partagé par assez de noms de fichiers ici.",
-  "de": "Kein Text kommt hier in genügend Dateinamen vor.",
-  "es": "Ningún texto aparece aquí en suficientes nombres de archivo."
+  "zh-Hans": "这里没有足够多文件共有的文字。",
+  "zh-Hant": "這裡沒有足夠多檔案共有的文字。"
  },
  "Not Connected": {
   "de": "Nicht verbunden",
@@ -1763,14 +1871,23 @@
   "zh-Hans": "未连接",
   "zh-Hant": "未連線"
  },
+ "Not saved": {
+  "de": "Nicht gespeichert",
+  "es": "No guardado",
+  "fr": "Non enregistré",
+  "ja": "未保存",
+  "ko": "저장 안 됨",
+  "zh-Hans": "未保存",
+  "zh-Hant": "未儲存"
+ },
  "Nothing Found Yet": {
-  "zh-Hans": "还没有查找",
-  "zh-Hant": "尚未尋找",
+  "de": "Noch nichts gesucht",
+  "es": "Aún no hay resultados",
+  "fr": "Aucune recherche",
   "ja": "まだ検索していません",
   "ko": "아직 찾지 않음",
-  "fr": "Aucune recherche",
-  "de": "Noch nichts gesucht",
-  "es": "Aún no hay resultados"
+  "zh-Hans": "还没有查找",
+  "zh-Hant": "尚未尋找"
  },
  "Nothing has been removed yet": {
   "de": "Noch wurde nichts entfernt",
@@ -1800,13 +1917,13 @@
   "zh-Hant": "沒有標記任何項目"
  },
  "Now Inside": {
-  "zh-Hans": "当前所在",
-  "zh-Hant": "目前位於",
+  "de": "Liegt in",
+  "es": "Dentro de",
+  "fr": "Actuellement dans",
   "ja": "現在の場所",
   "ko": "현재 위치",
-  "fr": "Actuellement dans",
-  "de": "Liegt in",
-  "es": "Dentro de"
+  "zh-Hans": "当前所在",
+  "zh-Hant": "目前位於"
  },
  "OK": {
   "de": "OK",
@@ -1818,22 +1935,22 @@
   "zh-Hant": "好"
  },
  "On a drive without a Trash, as most network drives are, the empty folder is deleted instead. Undo makes it again.": {
-  "zh-Hans": "没有废纸篓的磁盘（多数网络盘）上，空文件夹会直接删除，撤销时会重新建好。",
-  "zh-Hant": "沒有垃圾桶的磁碟（多數網路磁碟）上，空資料夾會直接刪除，還原時會重新建立。",
+  "de": "Auf einem Laufwerk ohne Papierkorb, wie den meisten Netzlaufwerken, wird der leere Ordner gelöscht; Widerrufen legt ihn neu an.",
+  "es": "En un disco sin papelera, como la mayoría de los de red, la carpeta vacía se elimina; Deshacer la vuelve a crear.",
+  "fr": "Sur un disque sans corbeille, comme la plupart des disques réseau, le dossier vide est supprimé ; Annuler le recrée.",
   "ja": "ゴミ箱のないドライブ（多くのネットワークドライブ）では空のフォルダを直接削除します。取り消すと作り直します。",
   "ko": "휴지통이 없는 드라이브(대부분의 네트워크 드라이브)에서는 빈 폴더를 바로 삭제하며, 취소하면 다시 만듭니다.",
-  "fr": "Sur un disque sans corbeille, comme la plupart des disques réseau, le dossier vide est supprimé ; Annuler le recrée.",
-  "de": "Auf einem Laufwerk ohne Papierkorb, wie den meisten Netzlaufwerken, wird der leere Ordner gelöscht; Widerrufen legt ihn neu an.",
-  "es": "En un disco sin papelera, como la mayoría de los de red, la carpeta vacía se elimina; Deshacer la vuelve a crear."
+  "zh-Hans": "没有废纸篓的磁盘（多数网络盘）上，空文件夹会直接删除，撤销时会重新建好。",
+  "zh-Hant": "沒有垃圾桶的磁碟（多數網路磁碟）上，空資料夾會直接刪除，還原時會重新建立。"
  },
  "One core": {
-  "zh-Hans": "单个核心",
-  "zh-Hant": "單個核心",
+  "de": "Ein Kern",
+  "es": "Un núcleo",
+  "fr": "Un seul cœur",
   "ja": "1 コア",
   "ko": "코어 1개",
-  "fr": "Un seul cœur",
-  "de": "Ein Kern",
-  "es": "Un núcleo"
+  "zh-Hans": "单个核心",
+  "zh-Hant": "單個核心"
  },
  "Only files of the same size can match; reading the start of each rules out more": {
   "de": "Nur gleich große Dateien kommen infrage; das Lesen des Anfangs schließt weitere aus",
@@ -1843,6 +1960,15 @@
   "ko": "크기가 같은 파일만 중복일 수 있고, 앞부분을 읽어 더 걸러냅니다",
   "zh-Hans": "大小相同的才可能重复，再读开头一小段排除明显不同的",
   "zh-Hant": "大小相同的才可能重複，再讀開頭一小段排除明顯不同的"
+ },
+ "Open": {
+  "de": "Öffnen",
+  "es": "Abrir",
+  "fr": "Ouvrir",
+  "ja": "開く",
+  "ko": "열기",
+  "zh-Hans": "打开",
+  "zh-Hant": "打開"
  },
  "Open Full Disk Access Settings": {
   "de": "Einstellungen für „Festplattenvollzugriff“ öffnen",
@@ -1863,13 +1989,13 @@
   "zh-Hant": "打開暫存資料夾"
  },
  "Part of a name, or an extension such as .mkv": {
-  "zh-Hans": "名称的一部分，或扩展名如 .mkv",
-  "zh-Hant": "名稱的一部分，或副檔名如 .mkv",
+  "de": "Teil des Namens oder eine Endung wie .mkv",
+  "es": "Parte del nombre o una extensión como .mkv",
+  "fr": "Une partie du nom, ou une extension comme .mkv",
   "ja": "名前の一部、または .mkv などの拡張子",
   "ko": "이름의 일부 또는 .mkv 같은 확장자",
-  "fr": "Une partie du nom, ou une extension comme .mkv",
-  "de": "Teil des Namens oder eine Endung wie .mkv",
-  "es": "Parte del nombre o una extensión como .mkv"
+  "zh-Hans": "名称的一部分，或扩展名如 .mkv",
+  "zh-Hant": "名稱的一部分，或副檔名如 .mkv"
  },
  "Partly done": {
   "de": "Teilweise erledigt",
@@ -1935,22 +2061,22 @@
   "zh-Hant": "優先保留在「%@」裡的"
  },
  "Processor use": {
-  "zh-Hans": "处理器占用",
-  "zh-Hant": "處理器佔用",
+  "de": "Prozessornutzung",
+  "es": "Uso del procesador",
+  "fr": "Utilisation du processeur",
   "ja": "プロセッサの使用",
   "ko": "프로세서 사용",
-  "fr": "Utilisation du processeur",
-  "de": "Prozessornutzung",
-  "es": "Uso del procesador"
+  "zh-Hans": "处理器占用",
+  "zh-Hant": "處理器佔用"
  },
  "Reading file names…": {
-  "zh-Hans": "正在读取文件名…",
-  "zh-Hant": "正在讀取檔名…",
+  "de": "Dateinamen werden gelesen…",
+  "es": "Leyendo nombres de archivo…",
+  "fr": "Lecture des noms de fichiers…",
   "ja": "ファイル名を読み込み中…",
   "ko": "파일 이름을 읽는 중…",
-  "fr": "Lecture des noms de fichiers…",
-  "de": "Dateinamen werden gelesen…",
-  "es": "Leyendo nombres de archivo…"
+  "zh-Hans": "正在读取文件名…",
+  "zh-Hant": "正在讀取檔名…"
  },
  "Reference": {
   "de": "Referenz",
@@ -1962,13 +2088,13 @@
   "zh-Hant": "對照"
  },
  "Remember file fingerprints": {
-  "zh-Hans": "记住文件指纹",
-  "zh-Hant": "記住檔案指紋",
+  "de": "Datei-Fingerabdrücke merken",
+  "es": "Recordar huellas de archivos",
+  "fr": "Mémoriser les empreintes des fichiers",
   "ja": "ファイルの指紋を記憶",
   "ko": "파일 지문 기억",
-  "fr": "Mémoriser les empreintes des fichiers",
-  "de": "Datei-Fingerabdrücke merken",
-  "es": "Recordar huellas de archivos"
+  "zh-Hans": "记住文件指纹",
+  "zh-Hant": "記住檔案指紋"
  },
  "Remove": {
   "de": "Entfernen",
@@ -1980,22 +2106,22 @@
   "zh-Hant": "刪除"
  },
  "Remove Text from Names": {
-  "zh-Hans": "清理文件名",
-  "zh-Hant": "清理檔名",
+  "de": "Text aus Namen entfernen",
+  "es": "Quitar texto de los nombres",
+  "fr": "Retirer du texte des noms",
   "ja": "ファイル名から文字を削除",
   "ko": "파일 이름에서 텍스트 제거",
-  "fr": "Retirer du texte des noms",
-  "de": "Text aus Namen entfernen",
-  "es": "Quitar texto de los nombres"
+  "zh-Hans": "清理文件名",
+  "zh-Hant": "清理檔名"
  },
  "Remove from Favorites": {
-  "zh-Hans": "从收藏中移除",
-  "zh-Hant": "從喜好項目中移除",
+  "de": "Aus Favoriten entfernen",
+  "es": "Quitar de favoritos",
+  "fr": "Supprimer des favoris",
   "ja": "お気に入りから削除",
   "ko": "즐겨찾기에서 제거",
-  "fr": "Supprimer des favoris",
-  "de": "Aus Favoriten entfernen",
-  "es": "Quitar de favoritos"
+  "zh-Hans": "从收藏中移除",
+  "zh-Hant": "從喜好項目中移除"
  },
  "Remove this location": {
   "de": "Diesen Ort entfernen",
@@ -2007,40 +2133,40 @@
   "zh-Hant": "移除這個位置"
  },
  "Rename %ld Files": {
-  "zh-Hans": "重命名 %ld 个文件",
-  "zh-Hant": "重新命名 %ld 個檔案",
+  "de": "%ld Dateien umbenennen",
+  "es": "Renombrar %ld archivos",
+  "fr": "Renommer %ld fichiers",
   "ja": "%ld 個のファイルを名称変更",
   "ko": "파일 %ld개 이름 변경",
-  "fr": "Renommer %ld fichiers",
-  "de": "%ld Dateien umbenennen",
-  "es": "Renombrar %ld archivos"
+  "zh-Hans": "重命名 %ld 个文件",
+  "zh-Hant": "重新命名 %ld 個檔案"
  },
  "Renamed %ld files.": {
-  "zh-Hans": "已重命名 %ld 个文件。",
-  "zh-Hant": "已重新命名 %ld 個檔案。",
+  "de": "%ld Dateien umbenannt.",
+  "es": "%ld archivos renombrados.",
+  "fr": "%ld fichiers renommés.",
   "ja": "%ld 個のファイルを名称変更しました。",
   "ko": "파일 %ld개의 이름을 바꿨습니다.",
-  "fr": "%ld fichiers renommés.",
-  "de": "%ld Dateien umbenannt.",
-  "es": "%ld archivos renombrados."
+  "zh-Hans": "已重命名 %ld 个文件。",
+  "zh-Hant": "已重新命名 %ld 個檔案。"
  },
  "Renamed %ld files; %ld were skipped because they changed or the name was taken.": {
-  "zh-Hans": "已重命名 %ld 个文件；%ld 个已变动或名称被占用，已跳过。",
-  "zh-Hant": "已重新命名 %ld 個檔案；%ld 個已變動或名稱被使用，已略過。",
+  "de": "%ld Dateien umbenannt; %ld übersprungen, weil sie sich geändert haben oder der Name vergeben ist.",
+  "es": "%ld archivos renombrados; %ld omitidos porque cambiaron o el nombre está en uso.",
+  "fr": "%ld fichiers renommés ; %ld ignorés car modifiés ou nom déjà pris.",
   "ja": "%ld 個を名称変更しました。%ld 個は変更されたか名前が使用中のためスキップしました。",
   "ko": "파일 %ld개의 이름을 바꿨습니다. %ld개는 변경되었거나 이름이 중복되어 건너뛰었습니다.",
-  "fr": "%ld fichiers renommés ; %ld ignorés car modifiés ou nom déjà pris.",
-  "de": "%ld Dateien umbenannt; %ld übersprungen, weil sie sich geändert haben oder der Name vergeben ist.",
-  "es": "%ld archivos renombrados; %ld omitidos porque cambiaron o el nombre está en uso."
+  "zh-Hans": "已重命名 %ld 个文件；%ld 个已变动或名称被占用，已跳过。",
+  "zh-Hant": "已重新命名 %ld 個檔案；%ld 個已變動或名稱被使用，已略過。"
  },
  "Restart Now": {
-  "zh-Hans": "立即重新启动",
-  "zh-Hant": "立即重新啟動",
+  "de": "Jetzt neu starten",
+  "es": "Reiniciar ahora",
+  "fr": "Redémarrer",
   "ja": "今すぐ再起動",
   "ko": "지금 다시 시작",
-  "fr": "Redémarrer",
-  "de": "Jetzt neu starten",
-  "es": "Reiniciar ahora"
+  "zh-Hans": "立即重新启动",
+  "zh-Hant": "立即重新啟動"
  },
  "Restore All": {
   "de": "Alles wiederherstellen",
@@ -2070,22 +2196,22 @@
   "zh-Hant": "已還原 %@ 項，%@ 項沒能還原（原位置已有同名項目或無法存取）。"
  },
  "Restored %ld names.": {
-  "zh-Hans": "已恢复 %ld 个原名。",
-  "zh-Hant": "已恢復 %ld 個原名。",
+  "de": "%ld Namen wiederhergestellt.",
+  "es": "%ld nombres restaurados.",
+  "fr": "%ld noms rétablis.",
   "ja": "%ld 個の名前を元に戻しました。",
   "ko": "이름 %ld개를 되돌렸습니다.",
-  "fr": "%ld noms rétablis.",
-  "de": "%ld Namen wiederhergestellt.",
-  "es": "%ld nombres restaurados."
+  "zh-Hans": "已恢复 %ld 个原名。",
+  "zh-Hant": "已恢復 %ld 個原名。"
  },
  "Restored %ld names; %ld could not be restored.": {
-  "zh-Hans": "已恢复 %ld 个原名；%ld 个无法恢复。",
-  "zh-Hant": "已恢復 %ld 個原名；%ld 個無法恢復。",
+  "de": "%ld Namen wiederhergestellt; %ld ließen sich nicht wiederherstellen.",
+  "es": "%ld nombres restaurados; %ld no se pudieron restaurar.",
+  "fr": "%ld noms rétablis ; %ld n’ont pas pu l’être.",
   "ja": "%ld 個を元に戻しました。%ld 個は戻せませんでした。",
   "ko": "이름 %ld개를 되돌렸습니다. %ld개는 되돌리지 못했습니다.",
-  "fr": "%ld noms rétablis ; %ld n’ont pas pu l’être.",
-  "de": "%ld Namen wiederhergestellt; %ld ließen sich nicht wiederherstellen.",
-  "es": "%ld nombres restaurados; %ld no se pudieron restaurar."
+  "zh-Hans": "已恢复 %ld 个原名；%ld 个无法恢复。",
+  "zh-Hant": "已恢復 %ld 個原名；%ld 個無法恢復。"
  },
  "Review and Clean Up…": {
   "de": "Prüfen und aufräumen …",
@@ -2106,22 +2232,40 @@
   "zh-Hant": "原資料夾所在位置"
  },
  "Save": {
-  "zh-Hans": "保存",
-  "zh-Hant": "儲存",
+  "de": "Sichern",
+  "es": "Guardar",
+  "fr": "Enregistrer",
   "ja": "保存",
   "ko": "저장",
-  "fr": "Enregistrer",
-  "de": "Sichern",
-  "es": "Guardar"
+  "zh-Hans": "保存",
+  "zh-Hant": "儲存"
+ },
+ "Saved results are removed from this Mac. Files on disk and in staging folders are not touched.": {
+  "de": "Nur die gespeicherten Ergebnisse auf diesem Mac werden entfernt. Dateien auf dem Laufwerk und in Zwischenordnern bleiben unberührt.",
+  "es": "Solo se eliminan los resultados guardados en este Mac. Los archivos del disco y de las carpetas de espera no se tocan.",
+  "fr": "Seuls les résultats enregistrés sur ce Mac sont supprimés. Les fichiers sur le disque et dans les dossiers d’attente ne sont pas touchés.",
+  "ja": "この Mac に保存された結果だけを削除します。ディスク上や一時保管フォルダのファイルには触れません。",
+  "ko": "이 Mac에 저장된 결과만 삭제합니다. 디스크와 임시 보관 폴더의 파일은 그대로입니다.",
+  "zh-Hans": "只删除本机保存的扫描结果，磁盘上和暂存文件夹里的文件不受影响。",
+  "zh-Hant": "只刪除本機儲存的掃描結果，磁碟上和暫存資料夾裡的檔案不受影響。"
  },
  "Saves the locations and settings on this page. Open it from the sidebar to bring them back.": {
-  "zh-Hans": "保存本页的位置和设置。在侧栏点开即可恢复。",
-  "zh-Hant": "儲存本頁的位置和設定。在側邊欄點開即可恢復。",
+  "de": "Sichert die Orte und Einstellungen dieser Seite. In der Seitenleiste öffnen, um sie zurückzuholen.",
+  "es": "Guarda las ubicaciones y los ajustes de esta página. Ábrelo desde la barra lateral para recuperarlos.",
+  "fr": "Enregistre les emplacements et réglages de cette page. Ouvrez-le depuis la barre latérale pour les retrouver.",
   "ja": "このページの場所と設定を保存します。サイドバーから開くと元に戻せます。",
   "ko": "이 페이지의 위치와 설정을 저장합니다. 사이드바에서 열면 다시 불러옵니다.",
-  "fr": "Enregistre les emplacements et réglages de cette page. Ouvrez-le depuis la barre latérale pour les retrouver.",
-  "de": "Sichert die Orte und Einstellungen dieser Seite. In der Seitenleiste öffnen, um sie zurückzuholen.",
-  "es": "Guarda las ubicaciones y los ajustes de esta página. Ábrelo desde la barra lateral para recuperarlos."
+  "zh-Hans": "保存本页的位置和设置。在侧栏点开即可恢复。",
+  "zh-Hant": "儲存本頁的位置和設定。在側邊欄點開即可恢復。"
+ },
+ "Scan Again…": {
+  "de": "Erneut scannen …",
+  "es": "Volver a analizar…",
+  "fr": "Analyser à nouveau…",
+  "ja": "もう一度スキャン…",
+  "ko": "다시 스캔…",
+  "zh-Hans": "再次扫描…",
+  "zh-Hant": "再次掃描…"
  },
  "Scan finished": {
   "de": "Scan abgeschlossen",
@@ -2177,6 +2321,15 @@
   "zh-Hans": "将扫描 1 个位置。",
   "zh-Hant": "將掃描 1 個位置。"
  },
+ "Search locations": {
+  "de": "Orte durchsuchen",
+  "es": "Buscar ubicaciones",
+  "fr": "Rechercher un emplacement",
+  "ja": "場所を検索",
+  "ko": "위치 검색",
+  "zh-Hans": "搜索位置",
+  "zh-Hant": "搜尋位置"
+ },
  "Search names or paths": {
   "de": "Namen oder Pfade suchen",
   "es": "Buscar nombres o rutas",
@@ -2196,22 +2349,22 @@
   "zh-Hant": "選一組查看"
  },
  "Set Aside": {
-  "zh-Hans": "移到暂存",
-  "zh-Hant": "移到暫存",
+  "de": "Beiseitelegen",
+  "es": "Apartar",
+  "fr": "Mettre de côté",
   "ja": "一時保管へ",
   "ko": "보관 폴더로",
-  "fr": "Mettre de côté",
-  "de": "Beiseitelegen",
-  "es": "Apartar"
+  "zh-Hans": "移到暂存",
+  "zh-Hant": "移到暫存"
  },
  "Set small leftovers aside": {
-  "zh-Hans": "小杂项文件移到暂存",
-  "zh-Hant": "小雜項檔案移到暫存",
+  "de": "Kleine Nebendateien beiseitelegen",
+  "es": "Apartar los archivos menores",
+  "fr": "Mettre de côté les petits fichiers annexes",
   "ja": "小さな余分なファイルは一時保管へ",
   "ko": "작은 부속 파일은 보관 폴더로",
-  "fr": "Mettre de côté les petits fichiers annexes",
-  "de": "Kleine Nebendateien beiseitelegen",
-  "es": "Apartar los archivos menores"
+  "zh-Hans": "小杂项文件移到暂存",
+  "zh-Hant": "小雜項檔案移到暫存"
  },
  "Show in Finder": {
   "de": "Im Finder zeigen",
@@ -2232,13 +2385,13 @@
   "zh-Hant": "略過"
  },
  "Skipped %ld folders: %@.": {
-  "zh-Hans": "跳过 %ld 个文件夹：%@。",
-  "zh-Hant": "略過 %ld 個資料夾：%@。",
+  "de": "%ld Ordner übersprungen: %@.",
+  "es": "%ld carpetas omitidas: %@.",
+  "fr": "%ld dossiers ignorés : %@.",
   "ja": "%ld 個のフォルダをスキップ：%@。",
   "ko": "폴더 %ld개 건너뜀: %@.",
-  "fr": "%ld dossiers ignorés : %@.",
-  "de": "%ld Ordner übersprungen: %@.",
-  "es": "%ld carpetas omitidas: %@."
+  "zh-Hans": "跳过 %ld 个文件夹：%@。",
+  "zh-Hant": "略過 %ld 個資料夾：%@。"
  },
  "Smaller files are not checked; duplicates of them take little space.": {
   "de": "Kleinere Dateien werden nicht geprüft; ihre Duplikate belegen wenig Platz.",
@@ -2268,13 +2421,13 @@
   "zh-Hant": "排序"
  },
  "Speed": {
-  "zh-Hans": "速度",
-  "zh-Hant": "速度",
+  "de": "Geschwindigkeit",
+  "es": "Velocidad",
+  "fr": "Vitesse",
   "ja": "速度",
   "ko": "속도",
-  "fr": "Vitesse",
-  "de": "Geschwindigkeit",
-  "es": "Velocidad"
+  "zh-Hans": "速度",
+  "zh-Hant": "速度"
  },
  "Start Scan": {
   "de": "Scan starten",
@@ -2304,58 +2457,58 @@
   "zh-Hant": "不再排除"
  },
  "Suggest…": {
-  "zh-Hans": "建议…",
-  "zh-Hant": "建議…",
+  "de": "Vorschläge…",
+  "es": "Sugerir…",
+  "fr": "Suggérer…",
   "ja": "候補…",
   "ko": "추천…",
-  "fr": "Suggérer…",
-  "de": "Vorschläge…",
-  "es": "Sugerir…"
+  "zh-Hans": "建议…",
+  "zh-Hant": "建議…"
  },
  "Text to remove, then Return": {
-  "zh-Hans": "输入要删的文字，按回车添加",
-  "zh-Hant": "輸入要刪的文字，按 Return 加入",
+  "de": "Zu entfernender Text, dann Return",
+  "es": "Texto a quitar y pulsa Intro",
+  "fr": "Texte à retirer, puis Retour",
   "ja": "削除する文字を入力して Return",
   "ko": "제거할 텍스트 입력 후 Return",
-  "fr": "Texte à retirer, puis Retour",
-  "de": "Zu entfernender Text, dann Return",
-  "es": "Texto a quitar y pulsa Intro"
+  "zh-Hans": "输入要删的文字，按回车添加",
+  "zh-Hant": "輸入要刪的文字，按 Return 加入"
  },
  "Texts many file names share. Tick the ones that are clutter.": {
-  "zh-Hans": "很多文件名共有的文字。勾选其中要删掉的。",
-  "zh-Hant": "很多檔名共有的文字。勾選其中要刪掉的。",
+  "de": "Texte, die viele Dateinamen gemeinsam haben. Markiere die überflüssigen.",
+  "es": "Textos que comparten muchos nombres. Marca los que sobran.",
+  "fr": "Textes partagés par beaucoup de noms. Cochez ceux qui sont superflus.",
   "ja": "多くのファイル名に共通する文字列です。不要なものにチェックを入れてください。",
   "ko": "여러 파일 이름에 공통된 문구입니다. 지울 것을 선택하세요.",
-  "fr": "Textes partagés par beaucoup de noms. Cochez ceux qui sont superflus.",
-  "de": "Texte, die viele Dateinamen gemeinsam haben. Markiere die überflüssigen.",
-  "es": "Textos que comparten muchos nombres. Marca los que sobran."
+  "zh-Hans": "很多文件名共有的文字。勾选其中要删掉的。",
+  "zh-Hant": "很多檔名共有的文字。勾選其中要刪掉的。"
  },
  "The folder could not be read": {
-  "zh-Hans": "无法读取该文件夹",
-  "zh-Hant": "無法讀取該資料夾",
+  "de": "Der Ordner konnte nicht gelesen werden",
+  "es": "No se pudo leer la carpeta",
+  "fr": "Le dossier n’a pas pu être lu",
   "ja": "フォルダを読み込めませんでした",
   "ko": "폴더를 읽을 수 없습니다",
-  "fr": "Le dossier n’a pas pu être lu",
-  "de": "Der Ordner konnte nicht gelesen werden",
-  "es": "No se pudo leer la carpeta"
+  "zh-Hans": "无法读取该文件夹",
+  "zh-Hant": "無法讀取該資料夾"
  },
  "The new language applies after Winnow restarts.": {
-  "zh-Hans": "新语言在 Winnow 重新启动后生效。",
-  "zh-Hant": "新語言在 Winnow 重新啟動後生效。",
+  "de": "Die neue Sprache gilt nach einem Neustart von Winnow.",
+  "es": "El nuevo idioma se aplica al reiniciar Winnow.",
+  "fr": "La nouvelle langue s’applique après le redémarrage de Winnow.",
   "ja": "新しい言語は Winnow の再起動後に適用されます。",
   "ko": "새 언어는 Winnow를 다시 시작한 후 적용됩니다.",
-  "fr": "La nouvelle langue s’applique après le redémarrage de Winnow.",
-  "de": "Die neue Sprache gilt nach einem Neustart von Winnow.",
-  "es": "El nuevo idioma se aplica al reiniciar Winnow."
+  "zh-Hans": "新语言在 Winnow 重新启动后生效。",
+  "zh-Hant": "新語言在 Winnow 重新啟動後生效。"
  },
  "The new language applies after Winnow restarts. Wait for the scan to finish first.": {
-  "zh-Hans": "新语言在 Winnow 重新启动后生效。请先等扫描完成。",
-  "zh-Hant": "新語言在 Winnow 重新啟動後生效。請先等掃描完成。",
+  "de": "Die neue Sprache gilt nach einem Neustart von Winnow. Warte zuerst, bis der Scan fertig ist.",
+  "es": "El nuevo idioma se aplica al reiniciar Winnow. Espera primero a que termine el análisis.",
+  "fr": "La nouvelle langue s’applique après le redémarrage de Winnow. Attendez d’abord la fin de l’analyse.",
   "ja": "新しい言語は Winnow の再起動後に適用されます。スキャンの完了を待ってください。",
   "ko": "새 언어는 Winnow를 다시 시작한 후 적용됩니다. 먼저 스캔이 끝날 때까지 기다리세요.",
-  "fr": "La nouvelle langue s’applique après le redémarrage de Winnow. Attendez d’abord la fin de l’analyse.",
-  "de": "Die neue Sprache gilt nach einem Neustart von Winnow. Warte zuerst, bis der Scan fertig ist.",
-  "es": "El nuevo idioma se aplica al reiniciar Winnow. Espera primero a que termine el análisis."
+  "zh-Hans": "新语言在 Winnow 重新启动后生效。请先等扫描完成。",
+  "zh-Hant": "新語言在 Winnow 重新啟動後生效。請先等掃描完成。"
  },
  "The scan did not finish": {
   "de": "Der Scan wurde nicht abgeschlossen",
@@ -2457,13 +2610,13 @@
   "zh-Hant": "要略過某個子資料夾，在第 1 步對應位置上點「排除子資料夾」。"
  },
  "To: %@": {
-  "zh-Hans": "移到：%@",
-  "zh-Hant": "移到：%@",
+  "de": "Nach: %@",
+  "es": "A: %@",
+  "fr": "Vers : %@",
   "ja": "移動先：%@",
   "ko": "대상: %@",
-  "fr": "Vers : %@",
-  "de": "Nach: %@",
-  "es": "A: %@"
+  "zh-Hans": "移到：%@",
+  "zh-Hant": "移到：%@"
  },
  "To: Same Place as the Folder": {
   "de": "Nach: gleicher Ort wie der Ordner",
@@ -2493,13 +2646,13 @@
   "zh-Hant": "已自動略過垃圾桶、系統快取、NAS 資源回收筒和縮圖目錄"
  },
  "Type part of a name or pick a type to narrow them down.": {
-  "zh-Hans": "输入名称的一部分，或点选类型来筛选。",
-  "zh-Hant": "輸入名稱的一部分，或點選類型來篩選。",
+  "de": "Gib einen Teil des Namens ein oder wähle einen Typ, um einzugrenzen.",
+  "es": "Escribe parte del nombre o elige un tipo para acotarlos.",
+  "fr": "Saisissez une partie du nom ou choisissez un type pour les filtrer.",
   "ja": "名前の一部を入力するか、種類を選んで絞り込みます。",
   "ko": "이름의 일부를 입력하거나 종류를 골라 좁히세요.",
-  "fr": "Saisissez une partie du nom ou choisissez un type pour les filtrer.",
-  "de": "Gib einen Teil des Namens ein oder wähle einen Typ, um einzugrenzen.",
-  "es": "Escribe parte del nombre o elige un tipo para acotarlos."
+  "zh-Hans": "输入名称的一部分，或点选类型来筛选。",
+  "zh-Hant": "輸入名稱的一部分，或點選類型來篩選。"
  },
  "Type “%@” to confirm": {
   "de": "Zum Bestätigen „%@“ eingeben",
@@ -2511,40 +2664,40 @@
   "zh-Hant": "輸入「%@」確認"
  },
  "Uncheck": {
-  "zh-Hans": "取消勾选",
-  "zh-Hant": "取消勾選",
+  "de": "Markierung entfernen",
+  "es": "Desmarcar",
+  "fr": "Décocher",
   "ja": "チェックを外す",
   "ko": "선택 해제",
-  "fr": "Décocher",
-  "de": "Markierung entfernen",
-  "es": "Desmarcar"
+  "zh-Hans": "取消勾选",
+  "zh-Hant": "取消勾選"
  },
  "Uncheck All": {
-  "zh-Hans": "全不选",
-  "zh-Hant": "全不選",
+  "de": "Keine markieren",
+  "es": "Desmarcar todo",
+  "fr": "Tout décocher",
   "ja": "すべて外す",
   "ko": "모두 해제",
-  "fr": "Tout décocher",
-  "de": "Keine markieren",
-  "es": "Desmarcar todo"
+  "zh-Hans": "全不选",
+  "zh-Hant": "全不選"
  },
  "Undo Last Move (%ld)": {
-  "zh-Hans": "撤销上次移动（%ld）",
-  "zh-Hant": "還原上次移動（%ld）",
+  "de": "Letztes Verschieben widerrufen (%ld)",
+  "es": "Deshacer último movimiento (%ld)",
+  "fr": "Annuler le dernier déplacement (%ld)",
   "ja": "前回の移動を取り消す（%ld）",
   "ko": "마지막 이동 취소(%ld)",
-  "fr": "Annuler le dernier déplacement (%ld)",
-  "de": "Letztes Verschieben widerrufen (%ld)",
-  "es": "Deshacer último movimiento (%ld)"
+  "zh-Hans": "撤销上次移动（%ld）",
+  "zh-Hant": "還原上次移動（%ld）"
  },
  "Undo Last Rename (%ld)": {
-  "zh-Hans": "撤销上次重命名（%ld）",
-  "zh-Hant": "還原上次重新命名（%ld）",
+  "de": "Letztes Umbenennen widerrufen (%ld)",
+  "es": "Deshacer último cambio (%ld)",
+  "fr": "Annuler le dernier renommage (%ld)",
   "ja": "前回の名称変更を取り消す（%ld）",
   "ko": "마지막 이름 변경 취소(%ld)",
-  "fr": "Annuler le dernier renommage (%ld)",
-  "de": "Letztes Umbenennen widerrufen (%ld)",
-  "es": "Deshacer último cambio (%ld)"
+  "zh-Hans": "撤销上次重命名（%ld）",
+  "zh-Hant": "還原上次重新命名（%ld）"
  },
  "Unmark All": {
   "de": "Alle Markierungen entfernen",
@@ -2556,13 +2709,13 @@
   "zh-Hant": "全部取消標記"
  },
  "Using less keeps the Mac responsive during long scans, but scans take longer.": {
-  "zh-Hans": "占用越少，长时间扫描时 Mac 越流畅，但扫描更慢。",
-  "zh-Hant": "佔用越少，長時間掃描時 Mac 越流暢，但掃描更慢。",
+  "de": "Weniger Nutzung hält den Mac bei langen Scans reaktionsschnell, aber Scans dauern länger.",
+  "es": "Usar menos mantiene el Mac ágil durante análisis largos, pero tardan más.",
+  "fr": "En utiliser moins garde le Mac réactif pendant les longues analyses, mais elles durent plus longtemps.",
   "ja": "使用を減らすと長いスキャン中も Mac が快適に動きますが、スキャンに時間がかかります。",
   "ko": "적게 사용할수록 긴 스캔 중에도 Mac이 원활하지만 스캔이 오래 걸립니다.",
-  "fr": "En utiliser moins garde le Mac réactif pendant les longues analyses, mais elles durent plus longtemps.",
-  "de": "Weniger Nutzung hält den Mac bei langen Scans reaktionsschnell, aber Scans dauern länger.",
-  "es": "Usar menos mantiene el Mac ágil durante análisis largos, pero tardan más."
+  "zh-Hans": "占用越少，长时间扫描时 Mac 越流畅，但扫描更慢。",
+  "zh-Hant": "佔用越少，長時間掃描時 Mac 越流暢，但掃描更慢。"
  },
  "Videos": {
   "de": "Videos",
@@ -2590,6 +2743,15 @@
   "ko": "찾을 항목",
   "zh-Hans": "找什么",
   "zh-Hant": "找什麼"
+ },
+ "When off, results are kept only until Winnow quits.": {
+  "de": "Wenn aus, bleiben Ergebnisse nur bis zum Beenden von Winnow erhalten.",
+  "es": "Si está desactivado, los resultados solo se conservan hasta cerrar Winnow.",
+  "fr": "Désactivé, les résultats ne sont conservés que jusqu’à la fermeture de Winnow.",
+  "ja": "オフにすると、結果は Winnow を終了するまでしか残りません。",
+  "ko": "끄면 결과는 Winnow를 종료할 때까지만 남습니다.",
+  "zh-Hans": "关闭后，结果只保留到退出 Winnow。",
+  "zh-Hant": "關閉後，結果只保留到結束 Winnow。"
  },
  "Where to Look": {
   "de": "Wo suchen",
@@ -2718,12 +2880,12 @@
   "zh-Hant": "略過小於 %@ 的檔案"
  },
  "the staging folder": {
-  "zh-Hans": "暂存文件夹",
-  "zh-Hant": "暫存資料夾",
+  "de": "den Zwischenordner",
+  "es": "la carpeta provisional",
+  "fr": "le dossier de transit",
   "ja": "一時保管フォルダ",
   "ko": "보관 폴더",
-  "fr": "le dossier de transit",
-  "de": "den Zwischenordner",
-  "es": "la carpeta provisional"
+  "zh-Hans": "暂存文件夹",
+  "zh-Hant": "暫存資料夾"
  }
 }

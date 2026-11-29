@@ -21,12 +21,18 @@ struct ContentView: View {
                 NestedFoldersView(favorite: model.opened(.nested)).id(model.openedCount)
             case .search:
                 SearchView(favorite: model.opened(.search)).id(model.openedCount)
+            case .history:
+                HistoryView()
             case .result(let id, let category):
-                switch category {
-                case .duplicates: DuplicatesView(id: id).id(id)
-                case .emptyFolders: EmptyFoldersView(id: id).id(id)
-                case .skipped: SkippedView(id: id).id(id)
+                VStack(spacing: 0) {
+                    ResultHeader(id: id, category: category)
+                    switch category {
+                    case .duplicates: DuplicatesView(id: id).id(id)
+                    case .emptyFolders: EmptyFoldersView(id: id).id(id)
+                    case .skipped: SkippedView(id: id).id(id)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .alert(L("The scan did not finish"), isPresented: Binding(get: { model.scanError != nil },
@@ -52,6 +58,8 @@ struct Sidebar: View {
                 .tag(Route.nested)
             Label(L("Find Files"), systemImage: "magnifyingglass")
                 .tag(Route.search)
+            Label(L("History"), systemImage: "clock.arrow.circlepath")
+                .tag(Route.history)
 
             if !model.favorites.isEmpty {
                 Section(L("Favorites")) {
@@ -74,27 +82,6 @@ struct Sidebar: View {
                         .tag(Route.scanning)
                 }
             }
-
-            ForEach(model.records.prefix(8)) { record in
-                Section("\(record.config.title) · \(Fmt.short(record.date))") {
-                    if record.config.tools.contains(.duplicates) {
-                        SidebarRow(title: L("Duplicate Files"), subtitle: L("%@ can be freed", Fmt.bytes(record.reclaimable)),
-                                   icon: "doc.on.doc", count: record.groups.count)
-                            .tag(Route.result(record.id, .duplicates))
-                            .contextMenu { deleteButton(record.id) }
-                    }
-                    if record.config.tools.contains(.emptyFolders) {
-                        SidebarRow(title: L("Empty Folders"), subtitle: nil, icon: "folder", count: record.emptyFolders.count)
-                            .tag(Route.result(record.id, .emptyFolders))
-                            .contextMenu { deleteButton(record.id) }
-                    }
-                    if !record.skipped.isEmpty {
-                        SidebarRow(title: L("No Access"), subtitle: nil, icon: "exclamationmark.circle", count: record.skipped.count)
-                            .tag(Route.result(record.id, .skipped))
-                            .contextMenu { deleteButton(record.id) }
-                    }
-                }
-            }
         }
         .listStyle(.sidebar)
     }
@@ -108,9 +95,6 @@ struct Sidebar: View {
         }
     }
 
-    private func deleteButton(_ id: UUID) -> some View {
-        Button(L("Delete This Record")) { model.deleteRecord(id) }
-    }
 }
 
 struct SidebarRow: View {

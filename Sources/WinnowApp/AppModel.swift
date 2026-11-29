@@ -14,6 +14,7 @@ enum Route: Hashable {
     case rename
     case nested
     case search
+    case history
     case result(UUID, Category)
 }
 
@@ -38,6 +39,7 @@ final class AppModel {
         didSet {
             guard persists, let data = try? JSONEncoder().encode(options) else { return }
             UserDefaults.standard.set(data, forKey: "options")
+            if options.keepHistory && !oldValue.keepHistory { saveUnsaved() }
         }
     }
     var job: Job?
@@ -54,6 +56,8 @@ final class AppModel {
     @ObservationIgnored private let persists: Bool
     @ObservationIgnored private var runner: ScanRunner?
     @ObservationIgnored private var saveTasks: [UUID: Task<Void, Never>] = [:]
+    /// Results of scans run while history was off. They live until Winnow quits, unless history is turned back on.
+    private(set) var unsaved: Set<UUID> = []
 
     init(records: [ScanRecord]? = nil, draft: ScanConfig? = nil) {
         self.persists = records == nil
@@ -134,8 +138,12 @@ final class AppModel {
                     Task { @MainActor in self.update(progress) }
                 }
                 records.insert(record, at: 0)
-                let snapshot = record
-                Task.detached { Store.save(snapshot) }
+                if self.options.keepHistory {
+                    let snapshot = record
+                    Task.detached { Store.save(snapshot) }
+                } else {
+                    unsaved.insert(record.id)
+                }
                 job = nil
                 route = .result(record.id, config.tools.contains(.duplicates) ? .duplicates : .emptyFolders)
                 notifyFinished(record)
@@ -198,6 +206,7 @@ final class AppModel {
     }
 
     private func scheduleSave(_ record: ScanRecord) {
+        guard persists, !unsaved.contains(record.id) else { return }
         saveTasks[record.id]?.cancel()
         saveTasks[record.id] = Task {
             try? await Task.sleep(for: .milliseconds(600))
@@ -208,8 +217,28 @@ final class AppModel {
 
     func deleteRecord(_ id: UUID) {
         records.removeAll { $0.id == id }
-        Store.delete(id)
-        if case .result(let rid, _) = route, rid == id { route = .newScan }
+        unsaved.remove(id)
+        if persists { Store.delete(id) }
+        if case .result(let rid, _) = route, rid == id { route = .history }
+    }
+
+    func deleteAllRecords() {
+        records.removeAll()
+        unsaved.removeAll()
+        if persists { Store.deleteAll() }
+        if case .result = route { route = .history }
+    }
+
+    /// Fills New Scan with a past scan's locations and settings. Nothing starts until the user clicks Scan.
+    func reuse(_ config: ScanConfig) {
+        draft = config
+        route = .newScan
+    }
+
+    private func saveUnsaved() {
+        let pending = records.filter { unsaved.contains($0.id) }
+        unsaved.removeAll()
+        Task.detached { for r in pending { Store.save(r) } }
     }
 }
 

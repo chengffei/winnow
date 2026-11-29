@@ -21,11 +21,14 @@ public struct ScanOptions: Codable, Equatable, Sendable {
     public var useCache: Bool
     /// Names or wildcard patterns skipped in every scan, e.g. "node_modules" or "*.tmp".
     public var alwaysSkip: [String]
+    /// Save each scan's result to disk so it shows in History after a restart.
+    public var keepHistory: Bool
 
-    public init(speed: ScanSpeed = .full, useCache: Bool = true, alwaysSkip: [String] = []) {
+    public init(speed: ScanSpeed = .full, useCache: Bool = true, alwaysSkip: [String] = [], keepHistory: Bool = true) {
         self.speed = speed
         self.useCache = useCache
         self.alwaysSkip = alwaysSkip
+        self.keepHistory = keepHistory
     }
 
     public init(from decoder: Decoder) throws {
@@ -33,6 +36,7 @@ public struct ScanOptions: Codable, Equatable, Sendable {
         speed = try c.decodeIfPresent(ScanSpeed.self, forKey: .speed) ?? .full
         useCache = try c.decodeIfPresent(Bool.self, forKey: .useCache) ?? true
         alwaysSkip = try c.decodeIfPresent([String].self, forKey: .alwaysSkip) ?? []
+        keepHistory = try c.decodeIfPresent(Bool.self, forKey: .keepHistory) ?? true
     }
 
     /// `-E` patterns for the user's list. A bare name matches a file or folder of that name anywhere.

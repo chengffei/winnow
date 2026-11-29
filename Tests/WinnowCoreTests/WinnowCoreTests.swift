@@ -198,6 +198,7 @@ final class ConditionTests: XCTestCase {
         XCTAssertFalse(empty.contains("-H"))
         let old = try JSONDecoder().decode(ScanOptions.self, from: Data("{}".utf8))
         XCTAssertEqual(old, ScanOptions())
+        XCTAssertTrue(old.keepHistory)
     }
 
     /// Real CLI: only photos, nothing under 8 KB, one folder skipped.

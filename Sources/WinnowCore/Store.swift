@@ -27,4 +27,12 @@ public enum Store {
     public static func delete(_ id: UUID) {
         try? FileManager.default.removeItem(at: directory.appendingPathComponent("\(id.uuidString).json"))
     }
+
+    public static func deleteAll() {
+        let dir = directory
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir.path)) ?? []
+        for name in names where name.hasSuffix(".json") {
+            try? FileManager.default.removeItem(at: dir.appendingPathComponent(name))
+        }
+    }
 }

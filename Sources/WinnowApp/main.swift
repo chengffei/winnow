@@ -31,7 +31,7 @@ struct WinnowApp: App {
 }
 
 /// `WinnowApp --snapshot out.png` renders a screen with demo data offscreen and exits.
-/// WINNOW_SNAPSHOT_SCREEN = new | rename | nested | search | scanning | dups | empty | sheet | settings-general | settings-scan. Needs no screen-recording permission.
+/// WINNOW_SNAPSHOT_SCREEN = new | history | rename | nested | search | scanning | dups | empty | sheet | settings-general | settings-scan. Needs no screen-recording permission.
 @MainActor
 enum Snapshot {
     static func run(to file: URL, screen: String) {
@@ -59,6 +59,10 @@ enum Snapshot {
         case "nested":
             model.route = .nested
             root = AnyView(NavigationSplitView { Sidebar() } detail: { Demo.nested() }.environment(model))
+        case "history":
+            model.records = Demo.history(record)
+            model.route = .history
+            root = AnyView(ContentView().environment(model))
         case "empty":
             model.route = .result(record.id, .emptyFolders)
             root = AnyView(ContentView().environment(model))
@@ -134,6 +138,23 @@ enum Demo {
                            skipped: [SkippedItem(path: "/Volumes/hdd0/@eaDir", reason: "Permission denied (os error 13)")])
         Marking.apply(.oldest, to: &r)
         return r
+    }
+
+    static func history(_ latest: ScanRecord) -> [ScanRecord] {
+        let day: TimeInterval = 86_400
+        var older = [
+            ScanRecord(date: Date().addingTimeInterval(-3 * day),
+                       config: ScanConfig(locations: [Location(path: NSHomeDirectory() + "/Downloads")], method: .sizeName)),
+            ScanRecord(date: Date().addingTimeInterval(-9 * day),
+                       config: ScanConfig(locations: [Location(path: "/Volumes/hdd0/Photos"), Location(path: NSHomeDirectory() + "/Pictures")],
+                                          tools: [.duplicates], kinds: [.photos])),
+            ScanRecord(date: Date().addingTimeInterval(-15 * day),
+                       config: ScanConfig(locations: [Location(path: "/Volumes/hdd0/Backups")], tools: [.emptyFolders]))
+        ]
+        older[0].groups = Array(latest.groups.prefix(2))
+        older[1].groups = Array(latest.groups.suffix(3))
+        older[2].emptyFolders = latest.emptyFolders
+        return [latest] + older
     }
 
     static func rename() -> RenameView {
