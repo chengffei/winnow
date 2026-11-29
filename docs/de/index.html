@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winnow — Duplikate finden und Ordner aufräumen, Mac und NAS</title>
+<meta name="description" content="Kostenlose Open-Source-App für den Mac: findet Duplikate und leere Ordner, räumt Dateinamen auf und löst verschachtelte Ordner auf, auch auf dem NAS.">
+<link rel="canonical" href="https://chengffei.github.io/winnow/de/">
+<link rel="alternate" hreflang="en" href="https://chengffei.github.io/winnow/">
+<link rel="alternate" hreflang="zh-Hans" href="https://chengffei.github.io/winnow/zh/">
+<link rel="alternate" hreflang="zh-Hant" href="https://chengffei.github.io/winnow/zh-hant/">
+<link rel="alternate" hreflang="ja" href="https://chengffei.github.io/winnow/ja/">
+<link rel="alternate" hreflang="ko" href="https://chengffei.github.io/winnow/ko/">
+<link rel="alternate" hreflang="fr" href="https://chengffei.github.io/winnow/fr/">
+<link rel="alternate" hreflang="de" href="https://chengffei.github.io/winnow/de/">
+<link rel="alternate" hreflang="es" href="https://chengffei.github.io/winnow/es/">
+<link rel="alternate" hreflang="x-default" href="https://chengffei.github.io/winnow/">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://chengffei.github.io/winnow/llms.txt">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Winnow">
+<meta property="og:url" content="https://chengffei.github.io/winnow/de/">
+<meta property="og:title" content="Winnow — Duplikate finden und Ordner aufräumen, Mac und NAS">
+<meta property="og:description" content="Duplikate, leere Ordner, unordentliche Namen und verschachtelte Ordner, auf deinem Mac oder NAS. Kostenlos und Open Source.">
+<meta property="og:image" content="https://chengffei.github.io/winnow/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Winnow listing duplicate files grouped by space freed">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta property="og:locale:alternate" content="ja_JP">
+<meta property="og:locale:alternate" content="ko_KR">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Winnow — Duplikate finden und Ordner aufräumen, Mac und NAS">
+<meta name="twitter:description" content="Duplikate, leere Ordner, unordentliche Namen und verschachtelte Ordner, auf deinem Mac oder NAS. Kostenlos und Open Source.">
+<meta name="twitter:image" content="https://chengffei.github.io/winnow/images/og.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../images/favicon.png">
+<link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Winnow",
+  "description": "Kostenlose Open-Source-App für macOS, die doppelte Dateien und leere Ordner findet, Dateinamen aufräumt und verschachtelte Ordner auflöst, auch auf SMB- und NAS-Laufwerken.",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Duplicate file finder",
+  "operatingSystem": "macOS 14 or later",
+  "softwareVersion": "0.4.0",
+  "dateModified": "2026-11-29",
+  "inLanguage": "de",
+  "url": "https://chengffei.github.io/winnow/de/",
+  "downloadUrl": "https://github.com/chengffei/winnow/releases/latest",
+  "screenshot": "https://chengffei.github.io/winnow/images/dups-de.png",
+  "image": "https://chengffei.github.io/winnow/images/icon.png",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Felix",
+    "url": "https://github.com/chengffei"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Felix Atelier",
+    "url": "https://chengffei.github.io/"
+  },
+  "codeRepository": "https://github.com/chengffei/winnow"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "de",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Wie finde ich doppelte Dateien auf einem Mac oder NAS?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Füge die Ordner oder Laufwerke in Winnow hinzu, wähle „Doppelte Dateien“ und den Vergleich nach Inhalt und starte den Scan. Die Ergebnisse werden gruppiert und danach sortiert, wie viel Speicher jede Gruppe freigibt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Kann Winnow die falsche Datei löschen?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Jede Gruppe behält mindestens eine Kopie, eine letzte Prüfung liest jede markierte Datei erneut, bevor etwas passiert, und standardmäßig geht alles in einen Zwischenordner, den du mit einem Klick widerrufen kannst."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Warum nutzt Winnow auf einem Netzlaufwerk nicht den Papierkorb?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Netzlaufwerke haben keinen Papierkorb. Darum ist der Standard ein Zwischenordner auf demselben Laufwerk, den du prüfen und rückgängig machen kannst."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Was ist czkawka?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ein Open-Source-Tool zum Finden von Duplikaten. Winnow nutzt dessen Kommandozeilenversion zum Scannen und erledigt Markieren, Prüfen und alle Dateioperationen selbst."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Ist Winnow kostenlos?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ja. Winnow ist kostenlos und Open Source unter der GPL-3.0."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Warum meldet macOS, dass der Entwickler nicht überprüft werden kann?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Winnow ist nicht von Apple notarisiert. Installiere es mit dem Terminal-Befehl, um die Warnung zu vermeiden, oder öffne die App einmal, schließe die Warnung und klicke dann in Systemeinstellungen › Datenschutz & Sicherheit auf „Dennoch öffnen“."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Läuft Winnow auf Intel-Macs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Noch nicht. Winnow braucht derzeit einen Mac mit Apple Chip und macOS 14 oder neuer."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --paper: #f5f5f7;
+    --card: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --line: rgba(0, 0, 0, .08);
+    --green: #8f6400;
+    --green-hover: #7a5500;
+    --radius: 18px;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--green); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  img { max-width: 100%; height: auto; display: block; }
+
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(245, 245, 247, .82);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
+  .brand:hover { text-decoration: none; }
+  .brand img { width: 28px; height: 28px; }
+  .nav-links { display: flex; align-items: center; gap: 20px; font-size: 15px; }
+  .nav-links a { color: var(--ink); }
+  .lang-toggle {
+    display: inline-block; text-decoration: none;
+    font: inherit; font-size: 13px; color: var(--muted);
+    background: none; border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 12px; cursor: pointer;
+  }
+  .lang-toggle:hover { color: var(--ink); border-color: rgba(0,0,0,.18); }
+  /* 语言菜单：<details> 下拉，不靠 JS；当前语言作标题 */
+  .langs { position: relative; }
+  .langs summary { list-style: none; }
+  .langs summary::-webkit-details-marker { display: none; }
+  .langs summary::after { content: " ▾"; font-size: 11px; }
+  .langs-menu {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 140px;
+    display: flex; flex-direction: column; padding: 6px;
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 10px 32px rgba(0,0,0,.12);
+  }
+  .langs-menu a { display: block; padding: 7px 12px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+  .langs-menu a:hover { background: var(--alt, #f5f5f7); text-decoration: none; }
+
+  .hero { text-align: center; padding: 88px 24px 56px; }
+  .hero .icon { width: 128px; height: 128px; margin: 0 auto 28px; }
+  .narrow { max-width: 760px; }
+  .definition { font-size: 19px; line-height: 1.7; margin: 0; text-align: left; }
+  .table-scroll { overflow-x: auto; }
+  table.compare { max-width: 1000px; }
+  table.compare th { padding: 16px 24px; text-align: left; font-size: 15px; border-bottom: 1px solid var(--line); }
+  table.compare td { text-align: left; color: var(--ink); font-size: 15px; }
+  table.compare td:first-child { color: var(--muted); }
+  table.compare th:nth-child(2), table.compare td:nth-child(2) { background: rgba(143, 100, 0, .07); font-weight: 600; }
+  table.compare th, table.compare td { padding-left: 18px; padding-right: 18px; }
+  .eyebrow { margin: 0 0 14px; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: var(--green); }
+  .faq { max-width: 760px; margin: 0 auto; }
+  .faq details { background: var(--card); border-radius: 14px; padding: 18px 24px; margin-bottom: 12px; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; float: right; color: var(--muted); font-weight: 400; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq p { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
+  h1 {
+    font-size: clamp(40px, 7vw, 68px); line-height: 1.08; letter-spacing: -.02em;
+    margin: 0 0 18px; font-weight: 700;
+  }
+  .lead { font-size: clamp(18px, 2.4vw, 22px); color: var(--muted); margin: 0 auto 36px; max-width: 640px; }
+  .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 26px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  }
+  .btn:hover { text-decoration: none; }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-hover); }
+  .btn-secondary { color: var(--ink); border: 1px solid rgba(0,0,0,.15); }
+  .btn-secondary:hover { background: rgba(0,0,0,.03); }
+  .meta { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+  .shot {
+    margin: 0 auto; max-width: 1000px;
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .14), 0 0 0 1px rgba(0,0,0,.06);
+    background: transparent; /* 截图自带窗口圆角（透明角） */
+  }
+
+  section.wrap { padding-top: 112px; }
+  h2 {
+    font-size: clamp(30px, 4.4vw, 44px); line-height: 1.15; letter-spacing: -.015em;
+    margin: 0 0 14px; text-align: center; font-weight: 700;
+  }
+  .section-lead { text-align: center; color: var(--muted); margin: 0 auto 48px; max-width: 620px; font-size: 19px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 28px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+  }
+  .card .glyph { width: 36px; height: 36px; color: var(--green); margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+
+  .split { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: center; }
+  .split h2, .split .section-lead { text-align: left; margin-left: 0; }
+
+  .steps { counter-reset: step; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .step { background: var(--card); border-radius: var(--radius); padding: 28px; position: relative; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--green); color: #fff; font-weight: 600; font-size: 15px; margin-bottom: 14px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .install-download { margin: -16px 0 40px; }
+  .note { text-align: center; color: var(--muted); font-size: 14px; margin-top: 22px; }
+
+  table { width: 100%; max-width: 640px; margin: 0 auto; border-collapse: collapse; background: var(--card); border-radius: var(--radius); overflow: hidden; }
+  td { padding: 16px 24px; border-bottom: 1px solid var(--line); font-size: 16px; }
+  tr:last-child td { border-bottom: none; }
+  td:last-child { text-align: right; color: var(--muted); }
+  kbd {
+    font: 500 14px -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink);
+    background: var(--paper); border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 6px; padding: 2px 8px; margin-left: 4px;
+  }
+
+  footer.wrap { padding-top: 96px; padding-bottom: 56px; text-align: center; color: var(--muted); font-size: 14px; }
+  footer p { margin: 6px 0; }
+
+  @media (max-width: 820px) {
+    .grid, .steps { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; gap: 28px; }
+    .split h2, .split .section-lead { text-align: center; margin-left: auto; }
+    .hero { padding: 56px 24px 40px; }
+    section.wrap { padding-top: 80px; }
+    .nav-links .hide-sm { display: none; }
+    td { padding: 14px 16px; }
+  }
+  pre.cmd { max-width: 760px; margin: 0 auto; background: var(--card); border-radius: 14px; padding: 18px 22px; overflow-x: auto; font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+  pre.cmd code { white-space: pre; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="../images/favicon.png" width="28" height="28" alt="">Winnow</a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#features">Funktionen</a>
+      <a class="hide-sm" href="#install">Installieren</a>
+      <a href="https://github.com/chengffei/winnow">GitHub</a>
+      <details class="langs"><summary class="lang-toggle" aria-label="Language">Deutsch</summary><div class="langs-menu"><a href="../" hreflang="en" lang="en">English</a><a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a><a href="../zh-hant/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a><a href="../ja/" hreflang="ja" lang="ja">日本語</a><a href="../ko/" hreflang="ko" lang="ko">한국어</a><a href="../fr/" hreflang="fr" lang="fr">Français</a><a href="../es/" hreflang="es" lang="es">Español</a></div></details>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <img class="icon" src="../images/icon-256.png" width="128" height="128" alt="Winnow app icon">
+  <p class="eyebrow">Open-Source-Aufräumer für doppelte Dateien und Ordner auf dem Mac</p>
+  <h1>Behalte, was zählt.</h1>
+  <p class="lead">
+    
+    Duplikate, leere Ordner, unordentliche Namen und unnötig verschachtelte Ordner, auf deinem Mac oder deinem NAS. Jede Datei wird vor dem Verschieben erneut geprüft, und standardmäßig landet alles in einem Zwischenordner, den du rückgängig machen kannst.
+  </p>
+  <div class="actions">
+    <a class="btn btn-primary" href="https://github.com/chengffei/winnow/releases/latest">
+      Winnow laden
+    </a>
+    <a class="btn btn-secondary" href="https://github.com/chengffei/winnow">
+      Auf GitHub ansehen
+    </a>
+  </div>
+  <p class="meta">
+    
+    Kostenlos und Open Source. Native Mac App. macOS 14 oder neuer, Apple Chip.
+  </p>
+</header>
+
+<div class="wrap">
+  <div class="shot">
+    <img src="../images/dups-de.png" width="2360" height="1576" alt="Duplikat-Ergebnisse in Winnow: Gruppen nach freiwerdendem Speicher sortiert, jede Kopie als behalten oder entfernen markiert" loading="eager">
+  </div>
+</div>
+
+<section id="about" class="wrap narrow">
+  <h2>Was ist Winnow?</h2>
+  <p class="definition">
+    Winnow ist eine kostenlose Open-Source-App für den Mac, mit der du Ordner aufräumst, auch auf Netzlaufwerken (SMB und NAS). Sie findet doppelte Dateien und leere Ordner, entfernt überflüssigen Text aus Dateinamen, löst Ordner auf, die nur einen Ordner oder wenige Dateien enthalten, und findet Dateien, die über viele Ordner verstreut sind. Gescannt wird mit der schnellen czkawka-Engine; jede Dateioperation erledigt Winnow selbst, mit Vorschau und rückgängig machbar.
+    
+  </p>
+</section>
+
+<section id="features" class="wrap">
+  <h2>Die Spreu vom Weizen trennen.</h2>
+  <p class="section-lead">
+    
+    Genau das bedeutet „winnow“.
+  </p>
+  <div class="grid">
+    <div class="card">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="11" height="14" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/></svg>
+      <h3>Duplikate nach Inhalt</h3>
+      <p>Byte für Byte verglichen, daher ist Entfernen sicher. Oder vergleiche nach Größe und Name für einen ersten Überblick in Sekunden, auch auf einem Netzlaufwerk.</p>
+    </div>
+    <div class="card">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></svg>
+      <h3>Gemacht für Netzlaufwerke</h3>
+      <p>Überspringt NAS-Papierkörbe und Vorschaubild-Ordner. Ordner, die nicht lesbar sind, werden aufgelistet und nie stillschweigend übergangen.</p>
+    </div>
+    <div class="card">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      <h3>Geprüft, bevor gehandelt wird</h3>
+      <p>Jede Gruppe behält immer eine Kopie. Vor dem Ausführen wird jede markierte Datei erneut gelesen, und alles, was sich seit dem Scan geändert hat, wird übersprungen.</p>
+    </div>
+    <div class="card">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 3h8l2 4H6z"/><path d="M10 13l-2 2 2 2M8 15h6"/></svg>
+      <h3>Zwischenablegen statt löschen</h3>
+      <p>Standardmäßig werden Dateien in einen Zwischenordner auf demselben Laufwerk verschoben, mit einem Klick widerrufbar. Oder nutze den Papierkorb oder lösche endgültig.</p>
+    </div>
+    <div class="card">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>
+      <h3>Dateinamen aufräumen</h3>
+      <p>Entfernt das Tag einer Website oder anderen überflüssigen Text aus jedem Dateinamen. „Vorschläge“ listet Texte, die viele Namen gemeinsam haben, sodass du ankreuzt statt tippst.</p>
+    </div>
+    <div class="card">
+      <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6l2 2h10v11H3z"/><path d="M8 12h8v5H8z"/><path d="M12 9v3"/></svg>
+      <h3>Verschachtelte Ordner auflösen</h3>
+      <p>Download-Tools packen eine einzelne Datei gern in mehrere Ordner. Winnow holt den Inhalt heraus; Untertitel folgen der Hauptdatei, Links und Werbeclips kommen in den Zwischenordner.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="split">
+    <div>
+      <h2>Erst wo, dann wie</h2>
+      <p class="section-lead">
+        
+        Ziehe Ordner oder Laufwerke hinein. Ein Ort mit „Nur vergleichen“ dient nur zum Abgleich und wird nie zum Entfernen markiert.
+      </p>
+    </div>
+    <div class="shot">
+      <img src="../images/new-de.png" width="2360" height="1576" alt="Neuer Scan in Winnow: Orte, was gesucht wird und wie verglichen wird" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section id="install" class="wrap">
+  <h2>Installieren</h2>
+  <p class="section-lead">
+    
+    Eine Zeile im Terminal. Das Skript prüft die Signatur und legt Winnow in den Ordner „Programme“.
+  </p>
+  <pre class="cmd"><code>curl -fsSL https://raw.githubusercontent.com/chengffei/winnow/main/install.sh | bash</code></pre>
+  <p class="note" style="margin-bottom:40px">
+    
+    Oder <a href="https://github.com/chengffei/winnow/releases/latest">lade das Festplattenimage</a> und installiere manuell:
+  </p>
+  <div class="steps">
+    <div class="step">
+      <h3>In „Programme“ ziehen</h3>
+      <p>Öffne das Festplattenimage und ziehe Winnow in den Ordner „Programme“.</p>
+    </div>
+    <div class="step">
+      <h3>Einmal öffnen</h3>
+      <p>Doppelklicke auf Winnow. Wenn macOS meldet, dass der Entwickler nicht überprüft werden kann, klicke auf „Fertig“.</p>
+    </div>
+    <div class="step">
+      <h3>In den Einstellungen erlauben</h3>
+      <p>Scrolle in Systemeinstellungen › Datenschutz &amp; Sicherheit nach unten und klicke auf „Dennoch öffnen“.</p>
+    </div>
+  </div>
+  <p class="note">
+    
+    Erfordert macOS 14 oder neuer auf einem Mac mit Apple Chip. Um geschützte Orte wie Schreibtisch und Dokumente zu scannen, gib Winnow in Systemeinstellungen › Datenschutz &amp; Sicherheit den „Festplattenvollzugriff“.
+  </p>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>FAQ</h2>
+  <p class="section-lead">Häufige Fragen zur Installation und Nutzung von Winnow.</p>
+  <div class="faq">
+    <details><summary>Wie finde ich doppelte Dateien auf einem Mac oder NAS?</summary><p>Füge die Ordner oder Laufwerke in Winnow hinzu, wähle „Doppelte Dateien“ und den Vergleich nach Inhalt und starte den Scan. Die Ergebnisse werden gruppiert und danach sortiert, wie viel Speicher jede Gruppe freigibt.</p></details>
+    <details><summary>Kann Winnow die falsche Datei löschen?</summary><p>Jede Gruppe behält mindestens eine Kopie, eine letzte Prüfung liest jede markierte Datei erneut, bevor etwas passiert, und standardmäßig geht alles in einen Zwischenordner, den du mit einem Klick widerrufen kannst.</p></details>
+    <details><summary>Warum nutzt Winnow auf einem Netzlaufwerk nicht den Papierkorb?</summary><p>Netzlaufwerke haben keinen Papierkorb. Darum ist der Standard ein Zwischenordner auf demselben Laufwerk, den du prüfen und rückgängig machen kannst.</p></details>
+    <details><summary>Was ist czkawka?</summary><p>Ein Open-Source-Tool zum Finden von Duplikaten. Winnow nutzt dessen Kommandozeilenversion zum Scannen und erledigt Markieren, Prüfen und alle Dateioperationen selbst.</p></details>
+    <details><summary>Ist Winnow kostenlos?</summary><p>Ja. Winnow ist kostenlos und Open Source unter der GPL-3.0.</p></details>
+    <details><summary>Warum meldet macOS, dass der Entwickler nicht überprüft werden kann?</summary><p>Winnow ist nicht von Apple notarisiert. Installiere es mit dem Terminal-Befehl, um die Warnung zu vermeiden, oder öffne die App einmal, schließe die Warnung und klicke dann in Systemeinstellungen › Datenschutz &amp; Sicherheit auf „Dennoch öffnen“.</p></details>
+    <details><summary>Läuft Winnow auf Intel-Macs?</summary><p>Noch nicht. Winnow braucht derzeit einen Mac mit Apple Chip und macOS 14 oder neuer.</p></details>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p>Winnow ist Open Source unter der GPL-3.0, in acht Sprachen</p>
+  <p><a href="https://github.com/chengffei/winnow">github.com/chengffei/winnow</a></p>
+  <p>
+    Von <a href="https://github.com/chengffei">Felix Atelier</a> · Version 0.4.0 · Zuletzt aktualisiert <time datetime="2026-11-29">29. November 2026</time>
+    
+  </p>
+</footer>
+<script>
+  for (const d of document.querySelectorAll('details.langs')) {
+    document.addEventListener('click', e => { if (!d.contains(e.target)) d.removeAttribute('open') })
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') d.removeAttribute('open') })
+  }
+</script>
+</body>
+</html>

@@ -5,3 +5,4 @@ NOTES.md
 ThirdParty/czkawka_cli
 dist/
 design/drafts/
+__pycache__/

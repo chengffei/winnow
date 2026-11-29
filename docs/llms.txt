@@ -1,0 +1,8 @@
+# Winnow
+
+> A free, open-source native Mac app (macOS 14+, Apple silicon) for tidying up folders, including on SMB and NAS network drives. It finds duplicate files (byte-exact by content, or a quick look by size and name) and empty folders, removes unwanted text from file names, unwraps folders that hold only one folder or a few files, and finds files scattered across folders. Every marked file is re-checked before anything moves; the default action moves files to an undoable staging folder on the same drive. Scanning uses the czkawka engine; all file operations are Winnow's own. Eight interface languages. GPL-3.0. Made by Felix Atelier.
+
+- [Website](https://chengffei.github.io/winnow/): also in 简体中文 (zh/), 繁體中文 (zh-hant/), 日本語 (ja/), 한국어 (ko/), Français (fr/), Deutsch (de/), Español (es/)
+- [Source code](https://github.com/chengffei/winnow)
+- [Latest release](https://github.com/chengffei/winnow/releases/latest)
+- Install: `curl -fsSL https://raw.githubusercontent.com/chengffei/winnow/main/install.sh | bash`
