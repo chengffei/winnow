@@ -75,3 +75,7 @@ All interface text is in [Localization/Translations.json](Localization/Translati
 Winnow is licensed under the [GPL-3.0](LICENSE). Contributions require agreeing to the [CLA](CLA.md), which a bot asks for on your first pull request.
 
 The bundled `czkawka_cli` is MIT-licensed and statically includes libraries under other licenses; see [ThirdPartyNotices.txt](Resources/ThirdPartyNotices.txt).
+
+---
+
+<sub>Made by Felix Atelier</sub>
