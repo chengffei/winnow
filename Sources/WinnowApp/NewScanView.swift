@@ -14,44 +14,59 @@ struct NewScanView: View {
     var body: some View {
         @Bindable var model = model
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                Step(number: 1, title: L("Where to Look"),
-                     hint: L("Drag folders here, or add them below. Files in a “compare only” location are used for matching and are never marked for removal.")) {
+            VStack(alignment: .leading, spacing: 26) {
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionTitle(title: L("Where to Look"),
+                                 hint: L("Drag folders here, or add them below. Files in a “compare only” location are used for matching and are never marked for removal."))
                     locations
                 }
-                Step(number: 2, title: L("What to Find"), hint: L("Pick one or both; they run in one scan.")) {
-                    HStack(spacing: 10) {
-                        ToolTile(title: L("Duplicate Files"), detail: L("Files with exactly the same content"), on: binding(.duplicates))
-                        ToolTile(title: L("Empty Folders"), detail: L("Folders with nothing in them"), on: binding(.emptyFolders))
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionTitle(title: L("What to Find"), hint: L("Pick one or both; they run in one scan."))
+                    VStack(spacing: 0) {
+                        SwitchRow(title: L("Duplicate Files"), detail: L("Files with exactly the same content"),
+                                  systemImage: "doc.on.doc.fill", on: binding(.duplicates))
+                        CardDivider(inset: 52)
+                        SwitchRow(title: L("Empty Folders"), detail: L("Folders with nothing in them"),
+                                  systemImage: "folder", on: binding(.emptyFolders))
                     }
-                    .frame(maxWidth: 520)
+                    .card()
                 }
                 if model.draft.tools.contains(.duplicates) {
-                    Step(number: 3, title: L("How to Compare Duplicates"), hint: nil) {
-                        Picker("", selection: $model.draft.method) {
-                            Text(L("By content (recommended)")).tag(CompareMethod.hash)
-                            Text(L("By size and name")).tag(CompareMethod.sizeName)
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionTitle(title: L("How to Compare Duplicates"))
+                        VStack(spacing: 0) {
+                            ChoiceRow(title: L("By content (recommended)"),
+                                      detail: L("Compares every byte, so results are safe to delete. Candidates are read in full, which is slow on network drives."),
+                                      selected: model.draft.method == .hash) { model.draft.method = .hash }
+                            CardDivider(inset: 44)
+                            ChoiceRow(title: L("By size and name"),
+                                      detail: L("Fast, but files with the same name and size are not always the same. Good for a first look."),
+                                      selected: model.draft.method == .sizeName) { model.draft.method = .sizeName }
                         }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .fixedSize()
-                        HStack(alignment: .top, spacing: 16) {
-                            Explain(title: L("By content"),
-                                    text: L("Compares every byte, so results are safe to delete. Candidates are read in full, which is slow on network drives."))
-                            Explain(title: L("By size and name"),
-                                    text: L("Fast, but files with the same name and size are not always the same. Good for a first look."))
-                        }
-                        .padding(.top, 6)
+                        .card()
                         moreConditions
                     }
                 }
             }
-            .padding(.horizontal, 36)
-            .padding(.vertical, 28)
-            .frame(maxWidth: 880, alignment: .leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Design.margin)
+            .padding(.vertical, 24)
+            .frame(maxWidth: Design.column, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .actionBar {
+            Text(footerText)
+        } actions: {
+            FavoriteButton(suggested: model.draft.title, disabled: model.draft.locations.isEmpty) {
+                var favorite = Favorite(kind: .scan)
+                favorite.scan = model.draft
+                return favorite
+            }
+            Button(L("Start Scan")) { model.startScan() }
+                .buttonStyle(.glassProminent)
+                .keyboardShortcut(.defaultAction)
+                .disabled(model.job != nil || model.draft.locations.isEmpty || model.draft.tools.isEmpty
+                          || model.draft.locations.contains { !FileManager.default.fileExists(atPath: $0.path) })
+        }
         .navigationTitle(L("New Scan"))
         .dropDestination(for: URL.self) { urls, _ in
             add(urls)
@@ -79,7 +94,7 @@ struct NewScanView: View {
                 ForEach(model.draft.excluded(in: loc.path), id: \.self) { path in
                     ExcludedRow(path: path, root: loc.path) { model.draft.excluded.removeAll { $0 == path } }
                 }
-                Divider()
+                CardDivider(inset: 48)
             }
             HStack {
                 Button {
@@ -87,73 +102,80 @@ struct NewScanView: View {
                 } label: {
                     Label(L("Add Location…"), systemImage: "plus")
                 }
-                .buttonStyle(.link)
+                .buttonStyle(.borderless)
                 Spacer()
                 Text(L("Trash, system caches, NAS recycle bins and thumbnail folders are always skipped"))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(Color.primary.opacity(0.025))
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10)
-            .strokeBorder(dropTargeted ? Color.accentColor : Color(nsColor: .separatorColor), lineWidth: dropTargeted ? 2 : 1))
+        .card()
+        .overlay {
+            if dropTargeted {
+                RoundedRectangle(cornerRadius: Design.cardRadius).strokeBorder(Color.accentColor, lineWidth: 2)
+            }
+        }
     }
 
     private var moreConditions: some View {
         @Bindable var model = model
         return VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(.easeOut(duration: 0.15)) { showMore.toggle() }
+                withAnimation(.smooth(duration: 0.25)) { showMore.toggle() }
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .rotationEffect(.degrees(showMore ? 90 : 0))
-                        .foregroundStyle(.secondary)
+                HStack(spacing: 8) {
+                    Image(systemName: "slider.horizontal.3")
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 22)
                     Text(L("More Conditions")).fontWeight(.medium)
-                    Text(conditionSummary).foregroundStyle(.secondary)
+                    Text(conditionSummary).foregroundStyle(.secondary).lineLimit(1)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .rotationEffect(.degrees(showMore ? 90 : 0))
+                        .foregroundStyle(.tertiary)
                 }
-                .font(.callout)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 11)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             if showMore {
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 14) {
-                    GridRow {
-                        Text(L("Minimum size"))
-                        HStack(spacing: 12) {
-                            Picker("", selection: $model.draft.minSize) {
-                                ForEach(Self.sizes, id: \.0) { Text($0.1).tag($0.0) }
-                            }
-                            .labelsHidden()
-                            .fixedSize()
-                            Text(L("Smaller files are not checked; duplicates of them take little space."))
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
+                CardDivider(inset: 44)
+                HStack(spacing: 12) {
+                    Text(L("Minimum size"))
+                    Spacer()
+                    Picker("", selection: $model.draft.minSize) {
+                        ForEach(Self.sizes, id: \.0) { Text($0.1).tag($0.0) }
                     }
-                    GridRow {
-                        Text(L("File types"))
-                        HStack(spacing: 6) {
-                            Chip(title: L("All"), on: model.draft.kinds.isEmpty) { model.draft.kinds = [] }
-                            ForEach(FileKind.allCases, id: \.self) { kind in
-                                Chip(title: Self.kindName(kind), on: model.draft.kinds.contains(kind)) {
-                                    if model.draft.kinds.contains(kind) { model.draft.kinds.remove(kind) } else { model.draft.kinds.insert(kind) }
-                                }
+                    .labelsHidden()
+                    .fixedSize()
+                }
+                .padding(.leading, 44).padding(.trailing, 14).padding(.vertical, 9)
+                Text(L("Smaller files are not checked; duplicates of them take little space."))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .padding(.leading, 44).padding(.trailing, 14).padding(.bottom, 9)
+                CardDivider(inset: 44)
+                HStack(spacing: 12) {
+                    Text(L("File types"))
+                    Spacer()
+                    HStack(spacing: 6) {
+                        Chip(title: L("All"), on: model.draft.kinds.isEmpty) { model.draft.kinds = [] }
+                        ForEach(FileKind.allCases, id: \.self) { kind in
+                            Chip(title: Self.kindName(kind), on: model.draft.kinds.contains(kind)) {
+                                if model.draft.kinds.contains(kind) { model.draft.kinds.remove(kind) } else { model.draft.kinds.insert(kind) }
                             }
                         }
                     }
                 }
-                .padding(.top, 12)
-                .padding(.leading, 16)
-                Text(L("To skip a subfolder, click “Exclude Subfolder” on its location in step 1."))
+                .padding(.leading, 44).padding(.trailing, 14).padding(.vertical, 9)
+                Text(L("To skip a subfolder, click “Exclude Subfolder” on its location above."))
                     .font(.caption).foregroundStyle(.secondary)
-                    .padding(.top, 10)
-                    .padding(.leading, 16)
+                    .padding(.leading, 44).padding(.trailing, 14).padding(.bottom, 11)
             }
         }
-        .padding(.top, 10)
+        .card()
     }
 
     private var conditionSummary: String {
@@ -191,30 +213,6 @@ struct NewScanView: View {
                 model.draft.excluded.append(path)
             }
         }
-    }
-
-    private var footer: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack {
-                Text(footerText).font(.callout).foregroundStyle(.secondary)
-                Spacer()
-                FavoriteButton(suggested: model.draft.title, disabled: model.draft.locations.isEmpty) {
-                    var favorite = Favorite(kind: .scan)
-                    favorite.scan = model.draft
-                    return favorite
-                }
-                Button(L("Start Scan")) { model.startScan() }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(model.job != nil || model.draft.locations.isEmpty || model.draft.tools.isEmpty
-                              || model.draft.locations.contains { !FileManager.default.fileExists(atPath: $0.path) })
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
-        }
-        .background(.bar)
     }
 
     private var footerText: String {
@@ -264,27 +262,6 @@ struct NewScanView: View {
     }
 }
 
-private struct Step<Content: View>: View {
-    let number: Int
-    let title: String
-    let hint: String?
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("\(number)").font(.system(size: 12, weight: .semibold, design: .monospaced)).foregroundStyle(.secondary)
-                Text(title).font(.system(size: 15, weight: .semibold))
-            }
-            if let hint {
-                Text(hint).font(.caption).foregroundStyle(.secondary).padding(.bottom, 6)
-            } else {
-                Spacer().frame(height: 6)
-            }
-            content
-        }
-    }
-}
 
 private struct LocationRow: View {
     let location: Location
@@ -297,9 +274,9 @@ private struct LocationRow: View {
         let local = Processor.isLocal(location.path)
         let external = local && location.path.hasPrefix("/Volumes/")
         HStack(spacing: 12) {
-            Image(systemName: local ? (external ? "externaldrive" : "folder") : "server.rack")
-                .frame(width: 20)
-                .foregroundStyle(.secondary)
+            Image(systemName: local ? (external ? "externaldrive.fill" : "folder.fill") : "server.rack")
+                .frame(width: 22)
+                .foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 1) {
                 Text(Paths.displayName(location.path)).fontWeight(.medium)
                 Text(location.path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
@@ -311,16 +288,17 @@ private struct LocationRow: View {
             }
             Spacer()
             Button(L("Exclude Subfolder…"), action: exclude)
-                .buttonStyle(.link)
+                .buttonStyle(.borderless)
                 .font(.caption)
             Toggle(L("Compare only"), isOn: $reference)
                 .toggleStyle(.switch)
                 .controlSize(.mini)
                 .font(.caption)
             Button(action: remove) {
-                Image(systemName: "minus.circle")
+                Image(systemName: "minus.circle.fill")
             }
             .buttonStyle(.borderless)
+            .foregroundStyle(.secondary)
             .help(L("Remove this location"))
         }
         .padding(.horizontal, 14)
@@ -347,54 +325,13 @@ private struct ExcludedRow: View {
                 .buttonStyle(.borderless)
                 .help(L("Stop excluding"))
         }
-        .padding(.leading, 46)
+        .padding(.leading, 48)
         .padding(.trailing, 14)
         .padding(.bottom, 8)
     }
 }
 
-private struct ToolTile: View {
-    let title: String
-    let detail: String
-    @Binding var on: Bool
 
-    var body: some View {
-        Button {
-            on.toggle()
-        } label: {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).fontWeight(.semibold).foregroundStyle(.primary)
-                    Text(detail).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: on ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(on ? Color.accentColor : Color.secondary)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10).fill(on ? Color.accentColor.opacity(0.06) : Color.clear))
-            .overlay(RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(on ? Color.accentColor : Color(nsColor: .separatorColor), lineWidth: on ? 2 : 1))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-private struct Explain: View {
-    let title: String
-    let text: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).fontWeight(.semibold)
-            Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }
-        .font(.caption)
-        .frame(maxWidth: 300, alignment: .leading)
-    }
-}
 
 private struct Chip: View {
     let title: String
@@ -408,33 +345,65 @@ private struct Chip: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .foregroundStyle(on ? Color.white : Color.primary)
-                .background(Capsule().fill(on ? Color.accentColor : Color.primary.opacity(0.07)))
+                .background(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.fill.tertiary), in: .capsule)
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
 }
 
-struct Tag: View {
-    enum Tone { case plain, orange, green, blue }
-    let text: String
-    var tone: Tone = .plain
+/// A setting row in a card: icon, title and detail, and a switch on the right.
+private struct SwitchRow: View {
+    let title: String
+    let detail: String
+    let systemImage: String
+    @Binding var on: Bool
 
     var body: some View {
-        Text(text)
-            .font(.system(size: 11))
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .foregroundStyle(color)
-            .background(RoundedRectangle(cornerRadius: 5).fill(color.opacity(tone == .plain ? 0.1 : 0.12)))
-    }
-
-    private var color: Color {
-        switch tone {
-        case .plain: return .secondary
-        case .orange: return .orange
-        case .green: return .green
-        case .blue: return .accentColor
+        HStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 15))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).fontWeight(.medium)
+                Text(detail).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Toggle("", isOn: $on).toggleStyle(.switch).labelsHidden()
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
+        .onTapGesture { on.toggle() }
     }
 }
+
+/// One of a few choices in a card, picked by clicking anywhere on the row.
+private struct ChoiceRow: View {
+    let title: String
+    let detail: String
+    let selected: Bool
+    let pick: () -> Void
+
+    var body: some View {
+        Button(action: pick) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 16))
+                    .foregroundStyle(selected ? Color.accentColor : Color.secondary.opacity(0.6))
+                    .frame(width: 18)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).fontWeight(.medium).foregroundStyle(.primary)
+                    Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+

@@ -71,15 +71,6 @@
   "zh-Hans": "已标记 %@ 个文件，将释放 %@",
   "zh-Hant": "已標記 %@ 個檔案，將釋放 %@"
  },
- "%@ found; folders holding only empty folders count too": {
-  "de": "%@ gefunden; Ordner nur mit leeren Ordnern zählen mit",
-  "es": "%@ encontradas; las que solo contienen carpetas vacías también cuentan",
-  "fr": "%@ trouvés ; ceux qui ne contiennent que des dossiers vides comptent aussi",
-  "ja": "%@ 個。空のフォルダだけを含むものも含みます",
-  "ko": "%@개, 빈 폴더만 있는 폴더도 포함",
-  "zh-Hans": "%@ 个，只含空文件夹的也算",
-  "zh-Hant": "%@ 個，只含空資料夾的也算"
- },
  "%@ groups · %@ can be freed": {
   "de": "%@ Gruppen · %@ freigebbar",
   "es": "%@ grupos · se pueden liberar %@",
@@ -142,15 +133,6 @@
   "ko": "항목 %@개를 임시 보관 폴더로 옮겼습니다. 확인 후 Finder에서 그 폴더를 삭제하세요.",
   "zh-Hans": "已移到暂存文件夹 %@ 项。确认没问题后可以在访达里删掉暂存文件夹。",
   "zh-Hant": "已移到暫存資料夾 %@ 項。確認沒問題後可以在 Finder 裡刪掉暫存資料夾。"
- },
- "%@ locations skipped": {
-  "de": "%@ Orte übersprungen",
-  "es": "%@ ubicaciones omitidas",
-  "fr": "%@ emplacements ignorés",
-  "ja": "%@ か所をスキップ",
-  "ko": "%@곳 건너뜀",
-  "zh-Hans": "%@ 个位置被跳过",
-  "zh-Hant": "%@ 個位置被略過"
  },
  "%@ of %@": {
   "de": "%@ von %@",
@@ -584,6 +566,15 @@
   "zh-Hans": "自动标记",
   "zh-Hant": "自動標記"
  },
+ "Back to History": {
+  "zh-Hans": "返回历史记录",
+  "zh-Hant": "返回歷史記錄",
+  "ja": "履歴に戻る",
+  "ko": "기록으로 돌아가기",
+  "fr": "Retour à l’historique",
+  "de": "Zurück zum Verlauf",
+  "es": "Volver al historial"
+ },
  "By File Size": {
   "de": "Nach Dateigröße",
   "es": "Por tamaño de archivo",
@@ -754,6 +745,15 @@
   "ko": "파일을 옮길 폴더를 고르세요",
   "zh-Hans": "选择要把文件移到的文件夹",
   "zh-Hant": "選擇要把檔案移到的資料夾"
+ },
+ "Clean Up": {
+  "zh-Hans": "清理",
+  "zh-Hant": "清理",
+  "ja": "クリーンアップ",
+  "ko": "정리",
+  "fr": "Nettoyer",
+  "de": "Aufräumen",
+  "es": "Limpiar"
  },
  "Clean up %@ items?": {
   "de": "%@ Objekte aufräumen?",
@@ -2123,6 +2123,24 @@
   "zh-Hans": "打开暂存文件夹",
   "zh-Hant": "打開暫存資料夾"
  },
+ "Or drag folders here": {
+  "zh-Hans": "也可以把文件夹拖进来",
+  "zh-Hant": "也可以把資料夾拖進來",
+  "ja": "フォルダをここにドラッグすることもできます",
+  "ko": "폴더를 여기로 끌어 놓아도 됩니다",
+  "fr": "Ou glissez des dossiers ici",
+  "de": "Oder Ordner hierher ziehen",
+  "es": "O arrastra carpetas aquí"
+ },
+ "Organize": {
+  "zh-Hans": "整理",
+  "zh-Hant": "整理",
+  "ja": "整理",
+  "ko": "정돈",
+  "fr": "Organiser",
+  "de": "Ordnen",
+  "es": "Organizar"
+ },
  "Part of a name, or an extension such as .mkv": {
   "de": "Teil des Namens oder eine Endung wie .mkv",
   "es": "Parte del nombre o una extensión como .mkv",
@@ -2780,14 +2798,14 @@
   "zh-Hans": "这条记录已删除",
   "zh-Hant": "這筆記錄已刪除"
  },
- "To skip a subfolder, click “Exclude Subfolder” on its location in step 1.": {
-  "de": "Um einen Unterordner zu überspringen, bei seinem Ort in Schritt 1 auf „Unterordner ausschließen“ klicken.",
-  "es": "Para omitir una subcarpeta, haz clic en «Excluir subcarpeta» en su ubicación del paso 1.",
-  "fr": "Pour ignorer un sous-dossier, cliquez sur « Exclure un sous-dossier » sur son emplacement à l’étape 1.",
-  "ja": "サブフォルダを除外するには、手順 1 の該当する場所で「サブフォルダを除外」をクリックします。",
-  "ko": "하위 폴더를 건너뛰려면 1단계의 해당 위치에서 '하위 폴더 제외'를 클릭하세요.",
-  "zh-Hans": "要跳过某个子文件夹，在第 1 步对应位置上点「排除子文件夹」。",
-  "zh-Hant": "要略過某個子資料夾，在第 1 步對應位置上點「排除子資料夾」。"
+ "To skip a subfolder, click “Exclude Subfolder” on its location above.": {
+  "zh-Hans": "要跳过某个子文件夹，在上面对应位置点「排除子文件夹」。",
+  "zh-Hant": "要略過某個子資料夾，在上面對應位置點「排除子資料夾」。",
+  "ja": "サブフォルダを除外するには、上の場所で「サブフォルダを除外」をクリックします。",
+  "ko": "하위 폴더를 건너뛰려면 위 위치에서 ‘하위 폴더 제외’를 클릭하세요.",
+  "fr": "Pour ignorer un sous-dossier, cliquez sur « Exclure un sous-dossier » sur son emplacement ci-dessus.",
+  "de": "Um einen Unterordner zu überspringen, klicke oben bei seinem Ort auf „Unterordner ausschließen“.",
+  "es": "Para omitir una subcarpeta, haz clic en «Excluir subcarpeta» en su ubicación de arriba."
  },
  "To: %@": {
   "de": "Nach: %@",

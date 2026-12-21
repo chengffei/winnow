@@ -35,8 +35,8 @@ struct ProcessSheet: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .padding(24)
-        .frame(width: 560)
+        .padding(Design.margin)
+        .frame(width: 580)
         .task { await check() }
     }
 
@@ -60,16 +60,18 @@ struct ProcessSheet: View {
             .foregroundStyle(.secondary)
             .padding(.top, 2)
 
-        VStack(spacing: 10) {
+        VStack(spacing: 0) {
             Option(selected: action == .stage, disabled: false, title: L("Move to a staging folder (recommended)"),
                    detail: L("Items go into a dated “%@…” folder at the top of their drive, keeping their folder structure. Items on this Mac’s disk go into your home folder. Delete the folder yourself once you are sure, or restore everything in one click.", Processor.stagingPrefix)) {
                 action = .stage
             }
+            CardDivider(inset: 44)
             Option(selected: action == .trash, disabled: networkCount > 0, title: L("Move to Trash"),
                    detail: networkCount > 0 ? L("Network drives have no Trash; this would delete for good, so it is turned off.")
                                             : L("You can get items back from the Trash.")) {
                 action = .trash
             }
+            CardDivider(inset: 44)
             Option(selected: action == .delete, disabled: false, title: L("Delete permanently"),
                    detail: L("Cannot be undone. Type “%@” to confirm.", confirmWord)) {
                 action = .delete
@@ -77,8 +79,10 @@ struct ProcessSheet: View {
             if action == .delete {
                 TextField(L("Type “%@” to confirm", confirmWord), text: $confirmText)
                     .textFieldStyle(.roundedBorder)
+                    .padding(.leading, 44).padding(.trailing, 14).padding(.bottom, 12)
             }
         }
+        .card()
         .padding(.top, 16)
 
         VStack(alignment: .leading, spacing: 6) {
@@ -97,7 +101,9 @@ struct ProcessSheet: View {
             }
         }
         .font(.callout)
-        .padding(.top, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 14)
+        .padding(.top, 12)
 
         if running {
             ProgressView(value: Double(doneCount), total: Double(max(items.count, 1)))
@@ -107,10 +113,11 @@ struct ProcessSheet: View {
         HStack {
             Spacer()
             Button(L("Cancel")) { dismiss() }
+                .buttonStyle(.glass)
                 .keyboardShortcut(.cancelAction)
                 .disabled(running)
             Button(buttonTitle(items.count)) { run(items) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.glassProminent)
                 .tint(action == .delete ? .red : .accentColor)
                 .keyboardShortcut(.defaultAction)
                 .disabled(running || report.blocking || items.isEmpty
@@ -171,7 +178,7 @@ struct ProcessSheet: View {
         }
         HStack {
             Spacer()
-            Button(L("Done")) { dismiss() }.keyboardShortcut(.defaultAction)
+            Button(L("Done")) { dismiss() }.buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
         }
         .padding(.top, 20)
     }
@@ -186,20 +193,19 @@ private struct Option: View {
 
     var body: some View {
         Button(action: pick) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? Color.accentColor : Color.secondary)
-                    .padding(.top, 1)
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 16))
+                    .foregroundStyle(selected ? Color.accentColor : Color.secondary.opacity(0.6))
+                    .frame(width: 18)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).fontWeight(.semibold).foregroundStyle(.primary)
                     Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(12)
-            .background(RoundedRectangle(cornerRadius: 10).fill(selected ? Color.accentColor.opacity(0.06) : .clear))
-            .overlay(RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(selected ? Color.accentColor : Color(nsColor: .separatorColor), lineWidth: selected ? 2 : 1))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

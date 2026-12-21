@@ -48,8 +48,7 @@ struct NestedFoldersView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 14) {
-                Text(L("Finds folders that only wrap one folder or a few files, and moves what is inside out."))
-                    .font(.callout).foregroundStyle(.secondary)
+                PageIntro(text: L("Finds folders that only wrap one folder or a few files, and moves what is inside out."))
                 FolderList(folders: $folders)
                 HStack(spacing: 20) {
                     Stepper(L("Folders holding only files count, up to: %ld", maxFiles), value: $maxFiles, in: 0...50)
@@ -67,17 +66,48 @@ struct NestedFoldersView: View {
                         return favorite
                     }
                     Button(L("Find Folders"), action: find)
+                        .buttonStyle(.borderedProminent)
+                        .buttonBorderShape(.capsule)
                         .disabled(folders.isEmpty || busy)
                 }
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle(L("Name moved items after the folder they were in"), isOn: $rename)
+                        .help(L("Each item keeps its extension. Several files from one folder are numbered: Name 1, Name 2."))
+                    Toggle(L("Set small leftovers aside"), isOn: $setAside)
+                        .help(L("In a folder with several files, those under a tenth the size of the largest, such as links, notes and promo clips, do not move out with it. They go to a dated staging folder at the top of the drive, where you can delete them later. Subtitles named like the main file stay with it."))
+                    Toggle(L("Move emptied folders to the Trash"), isOn: $trashEmptied)
+                        .help(L("On a drive without a Trash, as most network drives are, the empty folder is deleted instead. Undo makes it again."))
+                }
+                .toggleStyle(.checkbox)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .card(padding: 14)
             }
-            .padding(.horizontal, 36)
-            .padding(.top, 28)
-            .padding(.bottom, 16)
-            .frame(maxWidth: 880, alignment: .leading)
-            Divider()
-            results
+            .padding(.horizontal, Design.margin)
+            .padding(.top, 20)
+            .padding(.bottom, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            results.padding(.horizontal, 12)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .actionBar {
+            Text(message ?? footerText)
+        } actions: {
+            CheckAllButton(allChecked: !items.contains { !$0.include }, disabled: items.isEmpty) { v in
+                setInclude(Set(items.map(\.id)), v)
+            }
+            if !lastBatch.isEmpty {
+                Button(L("Undo Last Move (%ld)", lastBatch.moves.count), action: undo)
+            }
+            Menu(destination.map { L("To: %@", Paths.displayName($0)) } ?? L("To: Same Place as the Folder")) {
+                Button(L("Same Place as the Folder")) { destination = nil }
+                Button(L("Choose Destination…"), action: chooseDestination)
+            }
+            .menuStyle(.button)
+            .fixedSize()
+            .help(destination ?? "")
+            Button(L("Move %ld Items", included.reduce(0) { $0 + $1.inners.count - (setAside ? $1.extras.count : 0) }), action: move)
+                .buttonStyle(.glassProminent)
+                .disabled(included.isEmpty || busy)
+        }
         .navigationTitle(L("Nested Folders"))
     }
 
@@ -123,48 +153,8 @@ struct NestedFoldersView: View {
                     Button(L("Uncheck")) { setInclude(ids, false) }
                 }
             } primaryAction: { showInFinder($0) }
+            .tableStyle(.inset(alternatesRowBackgrounds: false))
         }
-    }
-
-    private var footer: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack(spacing: 12) {
-                Text(message ?? footerText).font(.callout).foregroundStyle(.secondary)
-                Spacer()
-                if !lastBatch.isEmpty {
-                    Button(L("Undo Last Move (%ld)", lastBatch.moves.count), action: undo)
-                }
-                Menu(destination.map { L("To: %@", Paths.displayName($0)) } ?? L("To: Same Place as the Folder")) {
-                    Button(L("Same Place as the Folder")) { destination = nil }
-                    Button(L("Choose Destination…"), action: chooseDestination)
-                }
-                .fixedSize()
-                .help(destination ?? "")
-                Button(L("Move %ld Items", included.reduce(0) { $0 + $1.inners.count - (setAside ? $1.extras.count : 0) }), action: move)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(included.isEmpty || busy)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
-            HStack(spacing: 20) {
-                Toggle(L("Name moved items after the folder they were in"), isOn: $rename)
-                    .help(L("Each item keeps its extension. Several files from one folder are numbered: Name 1, Name 2."))
-                Toggle(L("Set small leftovers aside"), isOn: $setAside)
-                    .help(L("In a folder with several files, those under a tenth the size of the largest, such as links, notes and promo clips, do not move out with it. They go to a dated staging folder at the top of the drive, where you can delete them later. Subtitles named like the main file stay with it."))
-                Toggle(L("Move emptied folders to the Trash"), isOn: $trashEmptied)
-                    .help(L("On a drive without a Trash, as most network drives are, the empty folder is deleted instead. Undo makes it again."))
-                Spacer()
-                Button(L("Check All")) { setInclude(Set(items.map(\.id)), true) }.disabled(items.isEmpty)
-                Button(L("Uncheck All")) { setInclude(Set(items.map(\.id)), false) }.disabled(items.isEmpty)
-            }
-            .toggleStyle(.checkbox)
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
-        }
-        .background(.bar)
     }
 
     private var footerText: String {

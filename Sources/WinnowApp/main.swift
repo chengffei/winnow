@@ -2,6 +2,11 @@ import AppKit
 import WinnowCore
 import SwiftUI
 
+// Top-level code in main.swift runs in order, so this must come before WinnowApp.main().
+/// WINNOW_DEMO=<screen> runs the real app in a real window with the snapshot demo data,
+/// so the glass of the toolbar, sidebar and bars can be checked in a screenshot.
+let demoScreen = ProcessInfo.processInfo.environment["WINNOW_DEMO"]
+
 let arguments = CommandLine.arguments
 if let i = arguments.firstIndex(of: "--snapshot"), i + 1 < arguments.count {
     MainActor.assumeIsolated {
@@ -13,7 +18,7 @@ if let i = arguments.firstIndex(of: "--snapshot"), i + 1 < arguments.count {
 }
 
 struct WinnowApp: App {
-    @State private var model = AppModel()
+    @State private var model = demoScreen.map(Demo.model) ?? AppModel()
 
     var body: some Scene {
         Window("Winnow", id: "main") {
@@ -113,6 +118,25 @@ enum Snapshot {
 }
 
 enum Demo {
+    @MainActor
+    static func model(_ screen: String) -> AppModel {
+        let record = record()
+        let model = AppModel(records: [record], draft: config)
+        model.favorites = favorites()
+        switch screen {
+        case "scanning": model.job = job(); model.route = .scanning
+        case "history": model.records = history(record); model.route = .history
+        case "empty": model.route = .result(record.id, .emptyFolders)
+        case "dups": model.route = .result(record.id, .duplicates)
+        case "rename": model.route = .rename
+        case "nested": model.route = .nested
+        case "search": model.route = .search
+        case "space": model.route = .space
+        default: model.route = .newScan
+        }
+        return model
+    }
+
     static let config = ScanConfig(locations: [Location(path: "/Volumes/hdd0"),
                                                Location(path: NSHomeDirectory() + "/Pictures", isReference: true)],
                                    kinds: [.photos, .videos], excluded: ["/Volumes/hdd0/Backups/Time Machine"])

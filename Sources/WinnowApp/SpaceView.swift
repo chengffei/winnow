@@ -31,14 +31,35 @@ struct SpaceView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             form
-                .padding(.horizontal, 36)
-                .padding(.top, 28)
-                .padding(.bottom, 16)
-                .frame(maxWidth: 880, alignment: .leading)
-            Divider()
+                .padding(.horizontal, Design.margin)
+                .padding(.top, 20)
+                .padding(.bottom, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
             content
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .actionBar {
+            Text(message ?? footerText)
+                .help(result?.unreadable.prefix(30).joined(separator: "\n") ?? "")
+        } actions: {
+            if let focus, let node = selected(focus) {
+                Button(L("Show in Finder")) { Finder.show([node.path]) }
+                    .disabled(node.path.isEmpty)
+                Button(L("Move to Trash…")) { trashing = node }
+                    .disabled(!Self.canTrash(node))
+            }
+            if progress != nil {
+                Button(L("Stop")) {
+                    // A folder on a drive that stopped answering can hold the walk up; do not wait for it.
+                    progress?.cancel()
+                    progress = nil
+                }
+            } else {
+                Button(result == nil ? L("Scan") : L("Scan Again"), action: scan)
+                    .buttonStyle(.glassProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(folders.isEmpty)
+            }
+        }
         .navigationTitle(L("Space Used"))
         .onChange(of: folders) { _, new in
             if !demo { UserDefaults.standard.set(new, forKey: "spaceFolders") }
@@ -54,24 +75,8 @@ struct SpaceView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(L("Shows which folders and files take up the most space. Click a ring to go into a folder."))
-                .font(.callout).foregroundStyle(.secondary)
+            PageIntro(text: L("Shows which folders and files take up the most space. Click a ring to go into a folder."))
             FolderList(folders: $folders)
-            HStack {
-                Spacer()
-                if progress != nil {
-                    Button(L("Stop")) {
-                        // A folder on a drive that stopped answering can hold the walk up; do not wait for it.
-                        progress?.cancel()
-                        progress = nil
-                    }
-                } else {
-                    Button(result == nil ? L("Scan") : L("Scan Again"), action: scan)
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.large)
-                        .disabled(folders.isEmpty)
-                }
-            }
         }
     }
 
@@ -86,13 +91,11 @@ struct SpaceView: View {
         } else if let focus {
             VStack(spacing: 0) {
                 crumbs(focus)
-                Divider()
                 HStack(spacing: 0) {
                     Sunburst(focus: focus, hovered: $hovered, version: version, open: open)
                         .contextMenu { if let hovered { menu(hovered) } }
                         .padding(24)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    Divider()
                     list(focus)
                         .frame(width: 380)
                 }
@@ -121,7 +124,7 @@ struct SpaceView: View {
             Spacer()
             Text(Fmt.bytes(focus.size)).font(.callout).foregroundStyle(.secondary).monospacedDigit()
         }
-        .padding(.horizontal, 24).padding(.vertical, 10)
+        .padding(.horizontal, Design.margin).padding(.vertical, 8)
     }
 
     private func list(_ focus: DiskUsage.Node) -> some View {
@@ -149,6 +152,8 @@ struct SpaceView: View {
             .padding(.vertical, 2)
             .id("\(ObjectIdentifier(node).hashValue)-\(version)")
         }
+        .listStyle(.inset)
+        .scrollContentBackground(.hidden)
         .contextMenu(forSelectionType: ObjectIdentifier.self) { ids in
             if let node = focus.children.first(where: { ids.contains($0.id) }) { menu(node) }
         } primaryAction: { ids in
@@ -169,26 +174,6 @@ struct SpaceView: View {
             Divider()
             Button(L("Move to Trash…")) { trashing = node }
         }
-    }
-
-    private var footer: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack(spacing: 12) {
-                Text(message ?? footerText).font(.callout).foregroundStyle(.secondary).lineLimit(2)
-                    .help(result?.unreadable.prefix(30).joined(separator: "\n") ?? "")
-                Spacer()
-                if let focus, let node = selected(focus) {
-                    Button(L("Show in Finder")) { Finder.show([node.path]) }
-                        .disabled(node.path.isEmpty)
-                    Button(L("Move to Trash…")) { trashing = node }
-                        .disabled(!Self.canTrash(node))
-                }
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
-        }
-        .background(.bar)
     }
 
     private var footerText: String {

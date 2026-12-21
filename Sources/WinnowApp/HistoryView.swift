@@ -23,17 +23,17 @@ struct HistoryView: View {
                 Button(L("Clear History…")) { confirmClear = true }
                     .disabled(model.records.isEmpty)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
             if !model.options.keepHistory {
                 Text(L("History is off. New results are kept only until Winnow quits; staged files can still be found in the staging folder."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 20)
                     .padding(.bottom, 10)
             }
-            Divider()
             if model.records.isEmpty {
                 ContentUnavailableView(L("No scans yet"), systemImage: "clock.arrow.circlepath",
                                        description: Text(L("Finished scans appear here. Open one to see its results again, or scan the same locations again.")))
@@ -92,10 +92,12 @@ struct HistoryView: View {
                         .help(L("Fills New Scan with these locations and settings"))
                 }
                 .buttonStyle(.bordered)
+                .buttonBorderShape(.capsule)
                 .controlSize(.small)
             }
             .width(min: 180, ideal: 190, max: 220)
         }
+        .tableStyle(.inset(alternatesRowBackgrounds: false))
         .contextMenu(forSelectionType: UUID.self) { ids in
             if let id = ids.first, let r = model.record(id) {
                 Button(L("Open")) { open(r) }
@@ -135,47 +137,54 @@ struct HistoryView: View {
     }
 }
 
-/// Title, date and the switch between one scan's result lists.
-struct ResultHeader: View {
+/// The toolbar of one scan's results: back to History, the switch between its lists, and Scan Again.
+/// The page title is the scan's locations and the subtitle its date.
+struct ResultChrome: ViewModifier {
     @Environment(AppModel.self) private var model
     let id: UUID
     let category: Category
 
-    var body: some View {
+    func body(content: Content) -> some View {
         if let r = model.record(id) {
-            VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    Button { model.route = .history } label: {
-                        Label(L("History"), systemImage: "chevron.left")
-                    }
-                    .buttonStyle(.borderless)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(r.config.title).fontWeight(.semibold).lineLimit(1)
-                        Text(Fmt.short(r.date)).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 12)
-                    let cats = Self.categories(r)
-                    if cats.count > 1 {
-                        Picker("", selection: Binding(get: { category }, set: { model.route = .result(id, $0) })) {
-                            ForEach(cats, id: \.self) { c in
-                                Text("\(Self.name(c)) \(Fmt.number(Self.count(c, r)))").tag(c)
-                            }
+            let cats = ResultHeader.categories(r)
+            content
+                .navigationTitle(r.config.title)
+                .navigationSubtitle(Fmt.short(r.date))
+                .toolbar {
+                    ToolbarItem(placement: .navigation) {
+                        Button { model.route = .history } label: {
+                            Label(L("History"), systemImage: "chevron.left")
                         }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .fixedSize()
+                        .help(L("Back to History"))
                     }
-                    Button(L("Scan Again…")) { model.reuse(r.config) }
+                    if cats.count > 1 {
+                        ToolbarItem(placement: .principal) {
+                            Picker("", selection: Binding(get: { category }, set: { model.route = .result(id, $0) })) {
+                                ForEach(cats, id: \.self) { c in
+                                    Text("\(ResultHeader.name(c)) \(Fmt.number(ResultHeader.count(c, r)))").tag(c)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .fixedSize()
+                        }
+                    }
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { model.reuse(r.config) } label: {
+                            Label(L("Scan Again…"), systemImage: "arrow.clockwise")
+                        }
                         .disabled(model.job != nil)
                         .help(L("Fills New Scan with these locations and settings"))
+                    }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                Divider()
-            }
+        } else {
+            content
         }
     }
+}
 
+/// Names and counts of one scan's result lists.
+enum ResultHeader {
     static func categories(_ r: ScanRecord) -> [Category] {
         var out: [Category] = []
         if r.config.tools.contains(.duplicates) { out.append(.duplicates) }
@@ -198,26 +207,5 @@ struct ResultHeader: View {
         case .emptyFolders: return r.emptyFolders.count
         case .skipped: return r.skipped.count
         }
-    }
-}
-
-/// A plain search box that lives in the page, not the toolbar.
-struct FilterField: View {
-    @Binding var text: String
-    let prompt: String
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField(prompt, text: $text).textFieldStyle(.plain)
-            if !text.isEmpty {
-                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                    .buttonStyle(.borderless)
-                    .help(L("Clear"))
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 5)
-        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 7))
     }
 }

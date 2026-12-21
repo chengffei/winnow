@@ -11,30 +11,38 @@ struct FolderList: View {
         VStack(spacing: 0) {
             ForEach(folders, id: \.self) { path in
                 HStack(spacing: 12) {
-                    Image(systemName: "folder").foregroundStyle(.secondary).frame(width: 20)
+                    Image(systemName: path.hasPrefix("/Volumes/") ? "externaldrive.fill" : "folder.fill")
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 22)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(Paths.displayName(path)).fontWeight(.medium)
                         Text(path).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                     }
                     Spacer()
-                    Button { folders.removeAll { $0 == path } } label: { Image(systemName: "minus.circle") }
+                    Button { folders.removeAll { $0 == path } } label: { Image(systemName: "minus.circle.fill") }
                         .buttonStyle(.borderless)
+                        .foregroundStyle(.secondary)
                         .help(L("Remove this location"))
                 }
-                .padding(.horizontal, 14).padding(.vertical, 8)
-                Divider()
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                CardDivider(inset: 48)
             }
             HStack {
                 Button { choose() } label: { Label(L("Add Location…"), systemImage: "plus") }
-                    .buttonStyle(.link)
+                    .buttonStyle(.borderless)
                 Spacer()
+                if folders.isEmpty {
+                    Text(L("Or drag folders here")).font(.caption).foregroundStyle(.secondary)
+                }
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(Color.primary.opacity(0.025))
         }
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10)
-            .strokeBorder(dropTargeted ? Color.accentColor : Color(nsColor: .separatorColor), lineWidth: dropTargeted ? 2 : 1))
+        .card()
+        .overlay {
+            if dropTargeted {
+                RoundedRectangle(cornerRadius: Design.cardRadius).strokeBorder(Color.accentColor, lineWidth: 2)
+            }
+        }
         .dropDestination(for: URL.self) { urls, _ in
             add(urls)
             return true

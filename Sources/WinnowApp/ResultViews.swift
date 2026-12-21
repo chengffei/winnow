@@ -60,9 +60,9 @@ struct DuplicatesView: View {
                     }
                     .font(.callout)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                Divider()
+                .padding(.horizontal, 14)
+                .padding(.top, 12)
+                .padding(.bottom, 6)
                 if groups.isEmpty {
                     ContentUnavailableView(record.groups.isEmpty ? L("No duplicate files found") : L("No matching results"),
                                            systemImage: record.groups.isEmpty ? "checkmark.circle" : "magnifyingglass")
@@ -71,7 +71,8 @@ struct DuplicatesView: View {
                     List(groups, selection: $selected) { g in
                         GroupRow(group: g).tag(g.id)
                     }
-                    .listStyle(.plain)
+                    .listStyle(.inset)
+                    .scrollContentBackground(.hidden)
                 }
             }
             .frame(width: 340)
@@ -95,10 +96,8 @@ struct DuplicatesView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .safeAreaInset(edge: .top, spacing: 0) { StagedBanner(id: id) }
-        .safeAreaInset(edge: .bottom, spacing: 0) { ProcessBar(record: record) { showProcess = true } }
-        .navigationTitle(L("Duplicate Files"))
-        .navigationSubtitle(L("%@ groups · %@ can be freed", Fmt.number(record.groups.count), Fmt.bytes(record.reclaimable)))
+        .safeAreaBar(edge: .top, spacing: 0) { StagedBanner(id: id) }
+        .processBar(record: record) { showProcess = true }
         .sheet(isPresented: $showProcess) { ProcessSheet(id: id) }
         .onAppear { if selected == nil { selected = groups.first?.id } }
     }
@@ -219,16 +218,16 @@ struct GroupDetail: View {
                                 : (file.isReference ? L("This copy is in a “compare only” location and is never removed.")
                                                     : L("Every group must keep at least one copy."))
                         }
-                        if i < group.files.count - 1 { Divider() }
+                        if i < group.files.count - 1 { CardDivider() }
                     }
                 }
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: .separatorColor)))
+                .card()
                 if let refusal {
                     Text(refusal).font(.callout).foregroundStyle(.orange)
                 }
                 Text(note).font(.caption).foregroundStyle(.secondary)
             }
-            .padding(24)
+            .padding(Design.margin)
             .frame(maxWidth: 760, alignment: .leading)
         }
     }
@@ -274,11 +273,13 @@ struct CopyRow: View {
                     .font(.caption2).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
-            Button(L("Show in Finder")) {
+            Button {
                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: file.path)])
+            } label: {
+                Image(systemName: "magnifyingglass")
             }
-            .buttonStyle(.link)
-            .font(.caption)
+            .buttonStyle(.borderless)
+            .help(L("Show in Finder"))
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -295,7 +296,7 @@ struct KeepDeletePill: View {
             segment(L("Remove"), .delete, .red)
         }
         .padding(2)
-        .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(0.07)))
+        .background(.fill.tertiary, in: .capsule)
         .fixedSize()
     }
 
@@ -308,12 +309,11 @@ struct KeepDeletePill: View {
                 .font(.system(size: 12, weight: on ? .semibold : .regular))
                 .foregroundStyle(on ? color : Color.secondary)
                 .lineLimit(1)
-                .padding(.horizontal, 9)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 3)
-                .background(RoundedRectangle(cornerRadius: 5)
-                    .fill(on ? Color(nsColor: .controlBackgroundColor) : .clear)
-                    .shadow(color: .black.opacity(on ? 0.12 : 0), radius: 1, y: 0.5))
-                .contentShape(Rectangle())
+                .background(on ? Color(nsColor: .controlBackgroundColor) : .clear, in: .capsule)
+                .shadow(color: .black.opacity(on ? 0.1 : 0), radius: 1, y: 0.5)
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -352,36 +352,28 @@ struct FileIcon: View {
 
 // MARK: Shared bars
 
-struct ProcessBar: View {
-    let record: ScanRecord
-    let action: () -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(summary).fontWeight(.semibold)
-                    Text(L("Nothing has been removed yet")).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button(L("Review and Clean Up…"), action: action)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(record.markedFiles + record.markedFolders == 0)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-        }
-        .background(.bar)
-    }
-
-    private var summary: String {
+extension View {
+    /// The foot of a result page: what is marked, and the button that opens the clean-up sheet.
+    func processBar<Extra: View>(record: ScanRecord, @ViewBuilder extra: () -> Extra = { EmptyView() },
+                                 action: @escaping () -> Void) -> some View {
         let files = record.markedFiles, folders = record.markedFolders
-        if files == 0 && folders == 0 { return L("Nothing is marked") }
-        if folders == 0 { return L("%@ files marked, %@ will be freed", Fmt.number(files), Fmt.bytes(record.reclaimable)) }
-        if files == 0 { return L("%@ empty folders marked", Fmt.number(folders)) }
-        return L("%@ files and %@ empty folders marked, %@ will be freed", Fmt.number(files), Fmt.number(folders), Fmt.bytes(record.reclaimable))
+        let summary: String
+        if files == 0 && folders == 0 { summary = L("Nothing is marked") }
+        else if folders == 0 { summary = L("%@ files marked, %@ will be freed", Fmt.number(files), Fmt.bytes(record.reclaimable)) }
+        else if files == 0 { summary = L("%@ empty folders marked", Fmt.number(folders)) }
+        else { summary = L("%@ files and %@ empty folders marked, %@ will be freed", Fmt.number(files), Fmt.number(folders), Fmt.bytes(record.reclaimable)) }
+        let extra = extra()
+        return actionBar {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(summary).fontWeight(.semibold).foregroundStyle(.primary)
+                Text(L("Nothing has been removed yet")).font(.caption)
+            }
+        } actions: {
+            extra
+            Button(L("Review and Clean Up…"), action: action)
+                .buttonStyle(.glassProminent)
+                .disabled(files + folders == 0)
+        }
     }
 }
 
@@ -394,27 +386,26 @@ struct StagedBanner: View {
 
     var body: some View {
         if let record = model.record(id), !record.moves.isEmpty || message != nil {
-            VStack(spacing: 0) {
-                HStack(spacing: 10) {
-                    Image(systemName: "tray.full")
-                    if let message {
-                        Text(message)
-                    } else {
-                        Text(L("%@ items were moved to a staging folder. Once you are sure, delete the staging folder in Finder.",
-                               Fmt.number(record.moves.count)))
-                    }
-                    Spacer()
-                    if !record.moves.isEmpty {
-                        Button(L("Open Staging Folder")) { open(record.moves) }
-                        Button(L("Restore All")) { restore(record.moves) }.disabled(working)
-                    }
+            HStack(spacing: 10) {
+                Image(systemName: "tray.full.fill").foregroundStyle(Color.accentColor)
+                if let message {
+                    Text(message)
+                } else {
+                    Text(L("%@ items were moved to a staging folder. Once you are sure, delete the staging folder in Finder.",
+                           Fmt.number(record.moves.count)))
                 }
-                .font(.callout)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(Color.accentColor.opacity(0.08))
-                Divider()
+                Spacer(minLength: 8)
+                if !record.moves.isEmpty {
+                    Button(L("Open Staging Folder")) { open(record.moves) }
+                    Button(L("Restore All")) { restore(record.moves) }.disabled(working)
+                }
             }
+            .font(.callout)
+            .buttonStyle(.glass)
+            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 8)
+            .glassEffect(.regular, in: .capsule)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
         }
     }
 
@@ -474,27 +465,25 @@ struct EmptyFoldersView: View {
                                 FileIcon(name: folder.path, size: 20, folder: true)
                                 PathCrumbs(path: folder.path)
                                 Spacer()
-                                Button(L("Show in Finder")) {
+                                Button {
                                     NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: folder.path)])
+                                } label: {
+                                    Image(systemName: "magnifyingglass")
                                 }
-                                .buttonStyle(.link)
-                                .font(.caption)
+                                .buttonStyle(.borderless)
+                                .help(L("Show in Finder"))
                             }
                             .padding(.vertical, 3)
                         }
                     }
+                    .listStyle(.inset)
                 }
             }
-            .safeAreaInset(edge: .top, spacing: 0) { StagedBanner(id: id) }
-            .safeAreaInset(edge: .bottom, spacing: 0) { ProcessBar(record: record) { showProcess = true } }
-            .navigationTitle(L("Empty Folders"))
-            .navigationSubtitle(L("%@ found; folders holding only empty folders count too", Fmt.number(record.emptyFolders.count)))
-            .toolbar {
-                ToolbarItemGroup {
-                    Button(L("Mark All")) { setAll(.delete) }
-                    Button(L("Unmark All")) { setAll(.keep) }
-                }
-            }
+            .safeAreaBar(edge: .top, spacing: 0) { StagedBanner(id: id) }
+            .processBar(record: record, extra: {
+                Button(L("Mark All")) { setAll(.delete) }
+                Button(L("Unmark All")) { setAll(.keep) }
+            }) { showProcess = true }
             .sheet(isPresented: $showProcess) { ProcessSheet(id: id) }
         } else {
             ContentUnavailableView(L("This record was deleted"), systemImage: "trash")
@@ -523,6 +512,7 @@ struct SkippedView: View {
                 Button(L("Open Full Disk Access Settings")) {
                     NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
                 }
+                .buttonStyle(.glass)
                 Text(L("Allow Winnow there, then scan again. Permissions on a network drive are set on the NAS."))
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -533,11 +523,11 @@ struct SkippedView: View {
                 }
                 .padding(.vertical, 2)
             }
-            .listStyle(.bordered(alternatesRowBackgrounds: true))
+            .listStyle(.inset)
+            .scrollContentBackground(.hidden)
+            .card()
         }
-        .padding(24)
-        .navigationTitle(L("No Access"))
-        .navigationSubtitle(L("%@ locations skipped", Fmt.number(items.count)))
+        .padding(Design.margin)
     }
 
     static func reason(_ text: String) -> String {

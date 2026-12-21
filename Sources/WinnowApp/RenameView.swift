@@ -46,14 +46,24 @@ struct RenameView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             form
-                .padding(.horizontal, 36)
-                .padding(.top, 28)
-                .padding(.bottom, 16)
-                .frame(maxWidth: 880, alignment: .leading)
-            Divider()
-            results
+                .padding(.horizontal, Design.margin)
+                .padding(.top, 20)
+                .padding(.bottom, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            results.padding(.horizontal, 12)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .actionBar {
+            Text(message ?? footerText)
+        } actions: {
+            CheckAllButton(allChecked: !items.contains { $0.problem == nil && !$0.include },
+                           disabled: items.isEmpty) { v in setInclude(Set(items.map(\.id)), v) }
+            if !lastBatch.isEmpty {
+                Button(L("Undo Last Rename (%ld)", lastBatch.count), action: undo)
+            }
+            Button(L("Rename %ld Files", included.count), action: rename)
+                .buttonStyle(.glassProminent)
+                .disabled(included.isEmpty || searching)
+        }
         .navigationTitle(L("Remove Text from Names"))
         .onChange(of: texts) { _, new in
             if persists { UserDefaults.standard.set(new, forKey: "removeTexts") }
@@ -62,13 +72,14 @@ struct RenameView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(L("Finds files whose names contain any of the texts and takes them all out. Nothing changes until you click Rename."))
-                .font(.callout).foregroundStyle(.secondary)
+            PageIntro(text: L("Finds files whose names contain any of the texts and takes them all out. Nothing changes until you click Rename."))
             FolderList(folders: $folders)
 
             HStack(spacing: 12) {
                 TextField(L("Text to remove, then Return"), text: $text)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.plain)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Color(nsColor: .quaternarySystemFill), in: .capsule)
                     .frame(maxWidth: 320)
                     .onSubmit(addTyped)
                 Button(L("Suggest…"), action: suggest)
@@ -86,6 +97,8 @@ struct RenameView: View {
                     return favorite
                 }
                 Button(L("Find Files"), action: find)
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
                     .disabled(folders.isEmpty || (texts.isEmpty && text.isEmpty) || searching)
             }
             if !texts.isEmpty {
@@ -101,10 +114,10 @@ struct RenameView: View {
                         }
                         .font(.callout)
                         .padding(.leading, 10).padding(.trailing, 6).padding(.vertical, 3)
-                        .background(Capsule().fill(Color.primary.opacity(0.07)))
+                        .background(.fill.tertiary, in: .capsule)
                     }
                     Button(L("Clear All")) { texts = [] }
-                        .buttonStyle(.link)
+                        .buttonStyle(.borderless)
                         .font(.callout)
                 }
             }
@@ -159,29 +172,8 @@ struct RenameView: View {
                     Button(L("Uncheck")) { setInclude(ids, false) }
                 }
             } primaryAction: { showInFinder($0) }
+            .tableStyle(.inset(alternatesRowBackgrounds: false))
         }
-    }
-
-    private var footer: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack {
-                Text(message ?? footerText).font(.callout).foregroundStyle(.secondary)
-                Spacer()
-                Button(L("Check All")) { setInclude(Set(items.map(\.id)), true) }.disabled(items.isEmpty)
-                Button(L("Uncheck All")) { setInclude(Set(items.map(\.id)), false) }.disabled(items.isEmpty)
-                if !lastBatch.isEmpty {
-                    Button(L("Undo Last Rename (%ld)", lastBatch.count), action: undo)
-                }
-                Button(L("Rename %ld Files", included.count), action: rename)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(included.isEmpty || searching)
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
-        }
-        .background(.bar)
     }
 
     private var footerText: String {

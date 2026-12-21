@@ -16,18 +16,23 @@ struct ContentView: View {
             case .scanning:
                 ScanningView()
             case .rename:
-                RenameView(favorite: model.opened(.rename)).id(model.openedCount)
+                if demoScreen != nil { Demo.rename() } else {
+                    RenameView(favorite: model.opened(.rename)).id(model.openedCount)
+                }
             case .nested:
-                NestedFoldersView(favorite: model.opened(.nested)).id(model.openedCount)
+                if demoScreen != nil { Demo.nested() } else {
+                    NestedFoldersView(favorite: model.opened(.nested)).id(model.openedCount)
+                }
             case .search:
-                SearchView(favorite: model.opened(.search)).id(model.openedCount)
+                if demoScreen != nil { Demo.search() } else {
+                    SearchView(favorite: model.opened(.search)).id(model.openedCount)
+                }
             case .space:
-                SpaceView()
+                if demoScreen != nil { SpaceView(folders: [NSHomeDirectory()], demo: Demo.space()) } else { SpaceView() }
             case .history:
                 HistoryView()
             case .result(let id, let category):
-                VStack(spacing: 0) {
-                    ResultHeader(id: id, category: category)
+                Group {
                     switch category {
                     case .duplicates: DuplicatesView(id: id).id(id)
                     case .emptyFolders: EmptyFoldersView(id: id).id(id)
@@ -35,6 +40,7 @@ struct ContentView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .modifier(ResultChrome(id: id, category: category))
             }
         }
         .alert(L("The scan did not finish"), isPresented: Binding(get: { model.scanError != nil },
@@ -52,18 +58,22 @@ struct Sidebar: View {
     var body: some View {
         @Bindable var model = model
         List(selection: $model.route) {
-            Label(L("New Scan"), systemImage: "plus")
-                .tag(Route.newScan)
-            Label(L("Remove Text from Names"), systemImage: "pencil.line")
-                .tag(Route.rename)
-            Label(L("Nested Folders"), systemImage: "tray.and.arrow.up")
-                .tag(Route.nested)
-            Label(L("Find Files"), systemImage: "magnifyingglass")
-                .tag(Route.search)
-            Label(L("Space Used"), systemImage: "chart.pie")
-                .tag(Route.space)
-            Label(L("History"), systemImage: "clock.arrow.circlepath")
-                .tag(Route.history)
+            Section(L("Clean Up")) {
+                Label(L("New Scan"), systemImage: "plus.magnifyingglass")
+                    .tag(Route.newScan)
+                Label(L("Space Used"), systemImage: "chart.pie")
+                    .tag(Route.space)
+                Label(L("History"), systemImage: "clock.arrow.circlepath")
+                    .tag(Route.history)
+            }
+            Section(L("Organize")) {
+                Label(L("Remove Text from Names"), systemImage: "character.cursor.ibeam")
+                    .tag(Route.rename)
+                Label(L("Nested Folders"), systemImage: "folder.badge.minus")
+                    .tag(Route.nested)
+                Label(L("Find Files"), systemImage: "doc.text.magnifyingglass")
+                    .tag(Route.search)
+            }
 
             if !model.favorites.isEmpty {
                 Section(L("Favorites")) {

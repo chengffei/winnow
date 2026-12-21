@@ -49,14 +49,31 @@ struct SearchView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             form
-                .padding(.horizontal, 36)
-                .padding(.top, 28)
-                .padding(.bottom, 16)
-                .frame(maxWidth: 880, alignment: .leading)
-            Divider()
-            results
+                .padding(.horizontal, Design.margin)
+                .padding(.top, 20)
+                .padding(.bottom, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            results.padding(.horizontal, 12)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
+        .actionBar {
+            Text(message ?? footerText)
+        } actions: {
+            CheckAllButton(allChecked: !matches.contains { !$0.include }, disabled: matches.isEmpty) { v in
+                setInclude(Set(matches.map(\.path)), v)
+            }
+            if !lastBatch.isEmpty {
+                Button(L("Undo Last Move (%ld)", lastBatch.count), action: undo)
+            }
+            Button(destination.map { L("To: %@", Paths.displayName($0)) } ?? L("Choose Destination…")) { _ = chooseDestination() }
+                .help(destination ?? "")
+            Button(L("Set Aside"), action: setAside)
+                .disabled(ticked.isEmpty || moving != nil)
+                .help(L("Moves the ticked files to a dated staging folder at the top of their drive, keeping their folders. Nothing is deleted; remove the staging folder yourself once you are sure."))
+            Button(L("Move %ld Files", ticked.count), action: move)
+                .buttonStyle(.glassProminent)
+                .disabled(ticked.isEmpty || moving != nil)
+                .help(L("A file whose name is already in the destination gets a number added, so nothing is replaced."))
+        }
         .navigationTitle(L("Find Files"))
         .task(id: Source(folders: folders, subfolders: subfolders)) { await read() }
         .onChange(of: query) { refilter() }
@@ -65,8 +82,7 @@ struct SearchView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(L("Finds files by name or type in the locations, then moves the ones you tick into one folder."))
-                .font(.callout).foregroundStyle(.secondary)
+            PageIntro(text: L("Finds files by name or type in the locations, then moves the ones you tick into one folder."))
             FolderList(folders: $folders)
             HStack(spacing: 12) {
                 HStack(spacing: 6) {
@@ -79,9 +95,8 @@ struct SearchView: View {
                             .help(L("Clear"))
                     }
                 }
-                .padding(.horizontal, 8).padding(.vertical, 5)
-                .background(RoundedRectangle(cornerRadius: 7).fill(Color(nsColor: .textBackgroundColor)))
-                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(Color(nsColor: .separatorColor)))
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(Color(nsColor: .quaternarySystemFill), in: .capsule)
                 .frame(maxWidth: 380)
                 Toggle(L("Include subfolders"), isOn: $subfolders)
                     .toggleStyle(.checkbox)
@@ -160,34 +175,7 @@ struct SearchView: View {
                 Button(L("Uncheck")) { setInclude(ids, false) }
             }
         } primaryAction: { Finder.show(Array($0)) }
-    }
-
-    private var footer: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack(spacing: 12) {
-                Text(message ?? footerText).font(.callout).foregroundStyle(.secondary).lineLimit(2)
-                Spacer()
-                Button(L("Check All")) { setInclude(Set(matches.map(\.path)), true) }.disabled(matches.isEmpty)
-                Button(L("Uncheck All")) { setInclude(Set(matches.map(\.path)), false) }.disabled(ticked.isEmpty)
-                if !lastBatch.isEmpty {
-                    Button(L("Undo Last Move (%ld)", lastBatch.count), action: undo)
-                }
-                Button(destination.map { L("To: %@", Paths.displayName($0)) } ?? L("Choose Destination…")) { _ = chooseDestination() }
-                    .help(destination ?? "")
-                Button(L("Set Aside"), action: setAside)
-                    .disabled(ticked.isEmpty || moving != nil)
-                    .help(L("Moves the ticked files to a dated staging folder at the top of their drive, keeping their folders. Nothing is deleted; remove the staging folder yourself once you are sure."))
-                Button(L("Move %ld Files", ticked.count), action: move)
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .disabled(ticked.isEmpty || moving != nil)
-                    .help(L("A file whose name is already in the destination gets a number added, so nothing is replaced."))
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 12)
-        }
-        .background(.bar)
+        .tableStyle(.inset(alternatesRowBackgrounds: false))
     }
 
     private var footerText: String {

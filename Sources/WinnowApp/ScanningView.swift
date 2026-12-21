@@ -28,15 +28,20 @@ struct ScanningView: View {
                 .padding(.top, 4)
                 .padding(.bottom, 18)
 
-                ForEach(Array(stages.enumerated()), id: \.offset) { i, stage in
-                    StageRow(index: i + 1, stage: stage)
-                    if i < stages.count - 1 { Divider() }
+                VStack(spacing: 0) {
+                    ForEach(Array(stages.enumerated()), id: \.offset) { i, stage in
+                        StageRow(index: i + 1, stage: stage)
+                        if i < stages.count - 1 { CardDivider(inset: 46) }
+                    }
                 }
+                .card()
 
                 Button(L("Stop")) { model.cancelScan() }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
                     .padding(.top, 20)
             }
-            .frame(width: 540, alignment: .leading)
+            .frame(width: 560, alignment: .leading)
             .padding(.vertical, 48)
             .frame(maxWidth: .infinity)
         }
@@ -151,6 +156,8 @@ private struct StageRow: View {
                     .monospacedDigit()
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
         .padding(.vertical, 12)
     }
 }
