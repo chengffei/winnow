@@ -59,6 +59,8 @@ final class AppModel {
     @ObservationIgnored private var saveTasks: [UUID: Task<Void, Never>] = [:]
     /// Results of scans run while history was off. They live until Winnow quits, unless history is turned back on.
     private(set) var unsaved: Set<UUID> = []
+    /// The one-time ask for a GitHub star, up after the third cleanup until a button is pressed or Winnow quits.
+    private(set) var showStarPrompt = false
 
     init(records: [ScanRecord]? = nil, draft: ScanConfig? = nil) {
         self.persists = records == nil
@@ -121,6 +123,28 @@ final class AppModel {
     func opened(_ kind: Favorite.Kind) -> Favorite? {
         opened?.kind == kind ? opened : nil
     }
+
+    // MARK: Star prompt
+
+    /// A cleanup ended with `items` moved or removed. The third one brings up the star line, once ever.
+    func noteCleanup(items: Int) {
+        guard persists else { return }
+        if StarPrompt().noteCleanup(items: items) { showStarPrompt = true }
+    }
+
+    /// The button and the app menu item. Starring from the menu early also means the line never shows.
+    func starOnGitHub() {
+        NSWorkspace.shared.open(StarPrompt.repoURL)
+        if persists { StarPrompt().markShown() }
+        showStarPrompt = false
+    }
+
+    func dismissStarPrompt() {
+        showStarPrompt = false
+    }
+
+    /// For snapshots and demo windows: show the line without counting or storing anything.
+    func previewStarPrompt() { showStarPrompt = true }
 
     // MARK: Scanning
 

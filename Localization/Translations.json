@@ -1034,6 +1034,15 @@
   "zh-Hans": "空文件夹",
   "zh-Hant": "空資料夾"
  },
+ "Enjoying Winnow?": {
+  "de": "Gefällt dir Winnow?",
+  "es": "¿Te gusta Winnow?",
+  "fr": "Winnow vous plaît ?",
+  "ja": "Winnow はいかがですか？",
+  "ko": "Winnow가 마음에 드시나요?",
+  "zh-Hans": "喜欢 Winnow 吗？",
+  "zh-Hant": "喜歡 Winnow 嗎？"
+ },
  "Every group keeps at least one copy": {
   "de": "Jede Gruppe behält mindestens eine Kopie",
   "es": "Cada grupo conserva al menos una copia",
@@ -1889,6 +1898,15 @@
   "zh-Hans": "没有匹配",
   "zh-Hant": "沒有符合項目"
  },
+ "No Thanks": {
+  "de": "Nein danke",
+  "es": "No, gracias",
+  "fr": "Non merci",
+  "ja": "今はしない",
+  "ko": "괜찮습니다",
+  "zh-Hans": "不了",
+  "zh-Hant": "不了"
+ },
  "No duplicate files found": {
   "de": "Keine doppelten Dateien gefunden",
   "es": "No se encontraron duplicados",
@@ -2626,6 +2644,24 @@
   "ko": "속도",
   "zh-Hans": "速度",
   "zh-Hant": "速度"
+ },
+ "Star Winnow on GitHub…": {
+  "de": "Winnow auf GitHub einen Stern geben …",
+  "es": "Dar una estrella a Winnow en GitHub…",
+  "fr": "Mettre une étoile à Winnow sur GitHub…",
+  "ja": "GitHub で Winnow にスターを付ける…",
+  "ko": "GitHub에서 Winnow에 별 주기…",
+  "zh-Hans": "在 GitHub 上给 Winnow 点 Star…",
+  "zh-Hant": "在 GitHub 上給 Winnow 一顆 Star…"
+ },
+ "Star on GitHub": {
+  "de": "Stern auf GitHub",
+  "es": "Estrella en GitHub",
+  "fr": "Étoile sur GitHub",
+  "ja": "GitHub でスター",
+  "ko": "GitHub에서 별 주기",
+  "zh-Hans": "去 GitHub 点 Star",
+  "zh-Hant": "去 GitHub 點 Star"
  },
  "Start Scan": {
   "de": "Scan starten",

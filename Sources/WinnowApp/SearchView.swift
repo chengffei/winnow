@@ -5,6 +5,7 @@ import SwiftUI
 /// Finds files by name or type and moves the ticked ones into one folder.
 /// File names are read once per set of locations; typing only filters that list, so results follow each keystroke.
 struct SearchView: View {
+    @Environment(AppModel.self) private var model
     @State private var folders: [String]
     @State private var text: String
     @State private var kinds: Set<FileKind>
@@ -278,6 +279,7 @@ struct SearchView: View {
             message = failed == 0
                 ? L("Moved %ld files to %@.", done.count, place)
                 : L("Moved %ld files to %@; %ld could not be moved.", done.count, place, failed)
+            model.noteCleanup(items: done.count)
         }
     }
 

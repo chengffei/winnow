@@ -682,3 +682,48 @@ final class MountPointTests: XCTestCase {
         XCTAssertFalse(mounts.contains("/"))
     }
 }
+
+final class StarPromptTests: XCTestCase {
+    private var suite = ""
+    private var defaults: UserDefaults!
+
+    override func setUp() {
+        suite = "WinnowStarPromptTests-\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suite)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    func testThirdCleanupBringsItUpOnce() {
+        let prompt = StarPrompt(defaults: defaults)
+        XCTAssertFalse(prompt.noteCleanup(items: 12))
+        XCTAssertFalse(prompt.noteCleanup(items: 1))
+        XCTAssertTrue(prompt.noteCleanup(items: 4))
+        XCTAssertTrue(prompt.shown)
+        XCTAssertFalse(prompt.noteCleanup(items: 9))
+        XCTAssertEqual(prompt.cleanupCount, 3, "no counting after it was shown")
+        XCTAssertFalse(StarPrompt(defaults: defaults).noteCleanup(items: 2), "survives a relaunch")
+    }
+
+    func testCleanupsThatChangedNothingDoNotCount() {
+        let prompt = StarPrompt(defaults: defaults)
+        for _ in 0..<5 { XCTAssertFalse(prompt.noteCleanup(items: 0)) }
+        XCTAssertEqual(prompt.cleanupCount, 0)
+    }
+
+    func testStarringFromTheMenuEarlyPreventsThePrompt() {
+        let prompt = StarPrompt(defaults: defaults)
+        XCTAssertFalse(prompt.noteCleanup(items: 3))
+        prompt.markShown()
+        for _ in 0..<5 { XCTAssertFalse(prompt.noteCleanup(items: 3)) }
+    }
+
+    func testStoresOnlyTheCounterAndFlag() {
+        let prompt = StarPrompt(defaults: defaults)
+        for _ in 0..<3 { _ = prompt.noteCleanup(items: 2) }
+        let keys = Set(defaults.persistentDomain(forName: suite)?.keys.map { $0 } ?? [])
+        XCTAssertEqual(keys, ["cleanupCount", "starPromptShown"])
+    }
+}

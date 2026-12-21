@@ -98,6 +98,12 @@ struct Sidebar: View {
             }
         }
         .listStyle(.sidebar)
+        // Out of the way of every page, and never while a scan runs.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.showStarPrompt, model.job == nil {
+                StarPromptCard(star: model.starOnGitHub, dismiss: model.dismissStarPrompt)
+            }
+        }
     }
 
     static func kindName(_ kind: Favorite.Kind) -> String {
@@ -109,6 +115,29 @@ struct Sidebar: View {
         }
     }
 
+}
+
+/// Asked once, after the third cleanup: one line and two small buttons at the foot of the sidebar.
+struct StarPromptCard: View {
+    let star: () -> Void
+    let dismiss: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L("Enjoying Winnow?"))
+                .font(.callout.weight(.medium))
+                .lineLimit(2)
+            HStack(spacing: 6) {
+                Button(L("No Thanks"), action: dismiss)
+                Button(L("Star on GitHub"), action: star)
+                    .buttonStyle(.borderedProminent)
+            }
+            .controlSize(.small)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(padding: 12)
+        .padding(10)
+    }
 }
 
 struct SidebarRow: View {

@@ -5,6 +5,7 @@ import SwiftUI
 /// Shows what takes up space in the locations as rings: the middle is the folder you are in,
 /// each ring further out is one level deeper. Click a folder to go into it, the middle to go back up.
 struct SpaceView: View {
+    @Environment(AppModel.self) private var model
     @State private var folders: [String]
     @State private var result: DiskUsage.Result?
     @State private var focus: DiskUsage.Node?
@@ -242,6 +243,7 @@ struct SpaceView: View {
             hovered = nil
             version += 1
             message = L("Moved “%@” to the Trash; %@ is freed once you empty it.", node.name, Fmt.bytes(node.size))
+            model.noteCleanup(items: 1)
         } catch {
             message = L("Could not move “%@” to the Trash: %@", node.name, error.localizedDescription)
         }

@@ -4,6 +4,7 @@ import SwiftUI
 
 /// Finds folders that only wrap one folder or a few files, and moves what is inside out.
 struct NestedFoldersView: View {
+    @Environment(AppModel.self) private var model
     @State private var folders: [String]
     @State private var items: [Unnester.Item]
     @State private var searched: Bool
@@ -223,6 +224,7 @@ struct NestedFoldersView: View {
             let done = Set(batch.moves.map(\.from))
             items.removeAll { done.contains($0.inner) }
             busy = false
+            model.noteCleanup(items: batch.moves.count)
         }
     }
 

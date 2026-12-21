@@ -147,6 +147,7 @@ struct ProcessSheet: View {
             }.value
             model.mutate(id) { Processor.applyOutcome(outcome, to: &$0) }
             self.outcome = outcome
+            model.noteCleanup(items: outcome.done.count)
             running = false
         }
     }

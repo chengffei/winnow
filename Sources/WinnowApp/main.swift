@@ -27,6 +27,11 @@ struct WinnowApp: App {
                 .frame(minWidth: 900, minHeight: 560)
         }
         .defaultSize(width: 1180, height: 760)
+        .commands {
+            CommandGroup(after: .appInfo) {
+                Button(L("Star Winnow on GitHub…")) { model.starOnGitHub() }
+            }
+        }
 
         Settings {
             SettingsView()
@@ -45,6 +50,8 @@ enum Snapshot {
         let record = Demo.record()
         let model = AppModel(records: [record], draft: Demo.config)
         model.favorites = Demo.favorites()
+        // WINNOW_STAR_PROMPT=1 shows the one-time star line in the sidebar.
+        if ProcessInfo.processInfo.environment["WINNOW_STAR_PROMPT"] != nil { model.previewStarPrompt() }
         var size = NSSize(width: 1180, height: 760)
         let root: AnyView
         switch screen {
@@ -123,6 +130,7 @@ enum Demo {
         let record = record()
         let model = AppModel(records: [record], draft: config)
         model.favorites = favorites()
+        if ProcessInfo.processInfo.environment["WINNOW_STAR_PROMPT"] != nil { model.previewStarPrompt() }
         switch screen {
         case "scanning": model.job = job(); model.route = .scanning
         case "history": model.records = history(record); model.route = .history
