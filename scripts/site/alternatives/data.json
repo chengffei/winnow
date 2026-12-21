@@ -1,0 +1,443 @@
+{
+ "app": "Winnow",
+ "repo": "winnow",
+ "checked": "2026-12-21",
+ "pages": [
+  {
+   "slug": "gemini-2",
+   "name": "Gemini 2",
+   "names": [
+    "Gemini 2",
+    "MacPaw"
+   ],
+   "sources": [
+    {
+     "label": [
+      "MacPaw’s Gemini 2 page",
+      "MacPaw 的 Gemini 2 页面"
+     ],
+     "url": "https://macpaw.com/gemini"
+    },
+    {
+     "label": [
+      "the Gemini 2 FAQ",
+      "Gemini 2 常见问题"
+     ],
+     "url": "https://macpaw.com/support/gemini/faq"
+    },
+    {
+     "label": [
+      "the Gemini 2 download page",
+      "Gemini 2 下载页"
+     ],
+     "url": "https://macpaw.com/download/gemini"
+    }
+   ],
+   "meta_title": [
+    "Winnow — A Free, Open-Source Alternative to Gemini 2 for Mac",
+    "Winnow — 免费开源的 Gemini 2 替代品，适用于 Mac"
+   ],
+   "description": [
+    "Winnow is a free, open-source duplicate file finder for Mac and NAS drives. Every file is re-checked before removal and the default is an undoable staging folder. It does not find similar photos.",
+    "Winnow 是免费开源的重复文件查找工具，Mac 和 NAS 都能用。移除前逐个复核，默认先移到可还原的暂存文件夹。它不找相似照片。"
+   ],
+   "title": [
+    "A free, open-source alternative to Gemini 2 for Mac",
+    "免费开源的 Gemini 2 替代品，适用于 Mac"
+   ],
+   "lead": [
+    "Winnow finds exact duplicate files on your Mac or your NAS and removes them in a way you can undo. Gemini 2 also finds similar photos.",
+    "Winnow 找出 Mac 或 NAS 上完全相同的重复文件，移除后还能还原。Gemini 2 还能找相似照片。"
+   ],
+   "who": [
+    "This page is for people who want to clear exact duplicate files from folders, external drives or a NAS without a subscription, and who want every removal to be undoable. Gemini 2 also finds files that merely look alike, works with the Photos and iTunes libraries, and runs on much older versions of macOS. Winnow does none of that and needs macOS 26.",
+    "如果你想清掉文件夹、外接硬盘或 NAS 上完全相同的重复文件，不想订阅，还希望每次移除都能还原，这一页就是写给你的。Gemini 2 还能找只是长得像的文件，能处理「照片」和 iTunes 资料库，也能在老得多的 macOS 上运行。这些 Winnow 都不做，并且需要 macOS 26。"
+   ],
+   "table": [
+    [
+     [
+      "Price",
+      "价格"
+     ],
+     [
+      "Free · GPL-3.0",
+      "免费 · GPL-3.0"
+     ],
+     [
+      "From $1.95 a month; the trial removes up to 500 MB",
+      "每月 1.95 美元起；试用版最多清理 500 MB"
+     ]
+    ],
+    [
+     [
+      "Matching",
+      "比较方式"
+     ],
+     [
+      "By content (byte-exact), or by size and name",
+      "按内容（逐字节一致），或按大小和名称"
+     ],
+     [
+      "Duplicates and similar files",
+      "重复文件和相似文件"
+     ]
+    ],
+    [
+     [
+      "Similar photos",
+      "相似照片"
+     ],
+     [
+      "No",
+      "不支持"
+     ],
+     [
+      "Yes",
+      "支持"
+     ]
+    ],
+    [
+     [
+      "Photos and iTunes libraries",
+      "「照片」与 iTunes 资料库"
+     ],
+     [
+      "No special handling",
+      "不做专门处理"
+     ],
+     [
+      "Scans both; Photos duplicates go to a Gemini Duplicates folder you empty yourself",
+      "两者都能扫描；「照片」里的重复项移到 Gemini Duplicates 文件夹，由你自己清空"
+     ]
+    ],
+    [
+     [
+      "Where removed files go",
+      "移除的文件去哪"
+     ],
+     [
+      "A staging folder on the same drive by default; or the Trash, or deleted",
+      "默认进同一块硬盘上的暂存文件夹；也可以进废纸篓或直接删除"
+     ],
+     [
+      "The Trash by default; a folder or permanent removal on request",
+      "默认进废纸篓；也可以移到文件夹或永久删除"
+     ]
+    ],
+    [
+     [
+      "Network drives",
+      "网络硬盘"
+     ],
+     [
+      "Staging folder on the drive, undone in one click",
+      "移到硬盘上的暂存文件夹，一键还原"
+     ],
+     [
+      "On a volume without a Trash folder, items are removed permanently",
+      "宗卷没有废纸篓文件夹时，文件被永久删除"
+     ]
+    ],
+    [
+     [
+      "Requires",
+      "系统要求"
+     ],
+     [
+      "macOS 26 or later, Apple silicon or Intel",
+      "macOS 26 或更高，Apple 芯片或 Intel"
+     ],
+     [
+      "macOS 10.10 or later",
+      "macOS 10.10 或更高"
+     ]
+    ]
+   ],
+   "points": [
+    [
+     [
+      "Nothing is removed blind",
+      "不会盲删"
+     ],
+     [
+      "Before anything moves, a final check re-reads each marked file and skips any that changed since the scan. Every group always keeps at least one copy.",
+      "动手之前，最后一次检查会重新读取每个标记的文件，扫描后有变动的一律跳过。每组至少保留一份。"
+     ]
+    ],
+    [
+     [
+      "Made for network drives too",
+      "网络硬盘也照顾到"
+     ],
+     [
+      "The default action moves files to a staging folder on the same drive, undone in one click. Comparing by size and name reads no file contents, so a first look at a NAS takes seconds.",
+      "默认把文件移到同一块硬盘上的暂存文件夹，一键还原。按大小和名称比较不读文件内容，所以先粗看一遍 NAS 只要几秒。"
+     ]
+    ],
+    [
+     [
+      "More than duplicates",
+      "不只是查重"
+     ],
+     [
+      "Winnow also finds empty folders, removes unwanted text from file names, unwraps folders that hold only one folder, and shows what takes up space as rings.",
+      "Winnow 还能找空文件夹，删掉文件名里多余的文字，拆开只套着一个文件夹的文件夹，并用圆环图显示空间被什么占了。"
+     ]
+    ]
+   ],
+   "better": [
+    [
+     "You want to thin out photos that look alike, not only exact copies. Gemini 2 finds similar files; Winnow matches exact duplicates only.",
+     "你想清理长得像的照片，而不只是完全相同的副本。Gemini 2 能找相似文件，Winnow 只认完全相同的重复文件。"
+    ],
+    [
+     "Your duplicates are inside the Photos or iTunes library. Gemini 2 scans both.",
+     "你的重复文件在「照片」或 iTunes 资料库里。这两个 Gemini 2 都能扫描。"
+    ],
+    [
+     "Your Mac runs anything older than macOS 26. Gemini 2 supports macOS 10.10 and later.",
+     "你的 Mac 系统低于 macOS 26。Gemini 2 支持 macOS 10.10 及以上。"
+    ]
+   ],
+   "faq": [
+    [
+     [
+      "Is there a free alternative to Gemini 2?",
+      "有没有免费的 Gemini 2 替代品？"
+     ],
+     [
+      "Winnow is free and open source. It finds exact duplicate files and empty folders and removes them through a staging folder you can undo. It does not find similar photos.",
+      "Winnow 免费开源。它能找完全相同的重复文件和空文件夹，移除时先放进可还原的暂存文件夹。它不找相似照片。"
+     ]
+    ],
+    [
+     [
+      "Can Winnow find duplicates on a NAS?",
+      "Winnow 能查 NAS 上的重复文件吗？"
+     ],
+     [
+      "Yes. Add the network drive as a location. Comparing by size and name reads no file contents and takes seconds; comparing by content is byte-exact. Removed files go to a staging folder on the same drive, because network drives have no Trash.",
+      "能。把网络硬盘加为扫描位置即可。按大小和名称比较不读文件内容，几秒就完；按内容比较是逐字节核对。移除的文件进同一块硬盘上的暂存文件夹，因为网络硬盘没有废纸篓。"
+     ]
+    ],
+    [
+     [
+      "Does Winnow find similar photos?",
+      "Winnow 能找相似照片吗？"
+     ],
+     [
+      "No. Winnow compares files by content, byte for byte, or by size and name. For photos that look alike but are not identical, Gemini 2 is the better choice.",
+      "不能。Winnow 按内容逐字节比较，或按大小和名称比较。要找相似但不完全相同的照片，Gemini 2 更合适。"
+     ]
+    ]
+   ]
+  },
+  {
+   "slug": "dupeguru",
+   "name": "dupeGuru",
+   "names": [
+    "dupeGuru"
+   ],
+   "sources": [
+    {
+     "label": [
+      "the dupeGuru site",
+      "dupeGuru 官网"
+     ],
+     "url": "https://dupeguru.voltaicideas.net/"
+    },
+    {
+     "label": [
+      "the dupeGuru repository and releases",
+      "dupeGuru 仓库与发布记录"
+     ],
+     "url": "https://github.com/arsenetar/dupeguru"
+    }
+   ],
+   "meta_title": [
+    "Winnow — A Native Mac Alternative to dupeGuru, Free and Open Source",
+    "Winnow — dupeGuru 的原生 Mac 替代品，免费开源"
+   ],
+   "description": [
+    "Winnow and dupeGuru are both free, open-source duplicate finders. Winnow is a native Mac app that re-checks every file before removal and handles NAS drives; dupeGuru adds fuzzy, music and picture modes.",
+    "Winnow 和 dupeGuru 都是免费开源的重复文件查找工具。Winnow 是原生 Mac 应用，移除前逐个复核，也照顾 NAS；dupeGuru 多了模糊匹配、音乐和图片模式。"
+   ],
+   "title": [
+    "A free, open-source alternative to dupeGuru for Mac",
+    "免费开源的 dupeGuru 替代品，适用于 Mac"
+   ],
+   "lead": [
+    "Both are free and GPL-3.0. Winnow is a native Mac app in active development; dupeGuru’s latest release is from July 2022.",
+    "两个都免费，都是 GPL-3.0。Winnow 是原生 Mac 应用，持续开发中；dupeGuru 最近一次发布是 2022 年 7 月。"
+   ],
+   "who": [
+    "This page is for Mac users of dupeGuru who want a native interface, a recent release, or careful handling of files on network drives. dupeGuru does things Winnow doesn’t: fuzzy file name matching, a Music mode that compares tags, a Picture mode that finds similar pictures, and it runs on Windows and Linux as well.",
+    "如果你在 Mac 上用 dupeGuru，想要原生界面、近期还在更新的版本，或者对网络硬盘上的文件处理得更稳妥，这一页就是写给你的。有些事 dupeGuru 能做而 Winnow 不能：文件名模糊匹配、按标签比较的音乐模式、找相似图片的图片模式，另外它还能在 Windows 和 Linux 上运行。"
+   ],
+   "table": [
+    [
+     [
+      "Price · License",
+      "价格 · 协议"
+     ],
+     [
+      "Free · GPL-3.0",
+      "免费 · GPL-3.0"
+     ],
+     [
+      "Free · GPL-3.0",
+      "免费 · GPL-3.0"
+     ]
+    ],
+    [
+     [
+      "Releases",
+      "版本"
+     ],
+     [
+      "Version {version}; in active development",
+      "版本 {version}，持续开发中"
+     ],
+     [
+      "Latest release 4.3.1, July 2022; the repository still receives commits",
+      "最近一次发布是 4.3.1（2022 年 7 月）；仓库仍有提交"
+     ]
+    ],
+    [
+     [
+      "Interface",
+      "界面"
+     ],
+     [
+      "Native Mac app",
+      "原生 Mac 应用"
+     ],
+     [
+      "Qt",
+      "Qt"
+     ]
+    ],
+    [
+     [
+      "Matching",
+      "比较方式"
+     ],
+     [
+      "By content (byte-exact), or by size and name",
+      "按内容（逐字节一致），或按大小和名称"
+     ],
+     [
+      "By content or by file name, with fuzzy name matching",
+      "按内容或按文件名，文件名可模糊匹配"
+     ]
+    ],
+    [
+     [
+      "Music and pictures",
+      "音乐与图片"
+     ],
+     [
+      "No special modes",
+      "没有专门的模式"
+     ],
+     [
+      "Music mode compares tags; Picture mode finds similar pictures",
+      "音乐模式比较标签；图片模式找相似图片"
+     ]
+    ],
+    [
+     [
+      "Platforms",
+      "平台"
+     ],
+     [
+      "macOS 26 or later, Apple silicon or Intel",
+      "macOS 26 或更高，Apple 芯片或 Intel"
+     ],
+     [
+      "macOS 10.12 or later · Windows · Linux",
+      "macOS 10.12 或更高 · Windows · Linux"
+     ]
+    ]
+   ],
+   "points": [
+    [
+     [
+      "Nothing is removed blind",
+      "不会盲删"
+     ],
+     [
+      "Before anything moves, a final check re-reads each marked file and skips any that changed since the scan. Every group always keeps at least one copy.",
+      "动手之前，最后一次检查会重新读取每个标记的文件，扫描后有变动的一律跳过。每组至少保留一份。"
+     ]
+    ],
+    [
+     [
+      "Made for network drives too",
+      "网络硬盘也照顾到"
+     ],
+     [
+      "The default action moves files to a staging folder on the same drive, undone in one click. Comparing by size and name reads no file contents, so a first look at a NAS takes seconds.",
+      "默认把文件移到同一块硬盘上的暂存文件夹，一键还原。按大小和名称比较不读文件内容，所以先粗看一遍 NAS 只要几秒。"
+     ]
+    ],
+    [
+     [
+      "More than duplicates",
+      "不只是查重"
+     ],
+     [
+      "Winnow also finds empty folders, removes unwanted text from file names, unwraps folders that hold only one folder, and shows what takes up space as rings.",
+      "Winnow 还能找空文件夹，删掉文件名里多余的文字，拆开只套着一个文件夹的文件夹，并用圆环图显示空间被什么占了。"
+     ]
+    ]
+   ],
+   "better": [
+    [
+     "Your duplicates have slightly different names. dupeGuru’s file name scan uses fuzzy matching; Winnow compares names exactly.",
+     "你的重复文件名字略有不同。dupeGuru 按文件名扫描时用模糊匹配，Winnow 只做精确比较。"
+    ],
+    [
+     "You are sorting a music collection or similar pictures. dupeGuru has a Music mode that compares tags and a Picture mode that finds pictures that are similar but not identical.",
+     "你在整理音乐库或相似图片。dupeGuru 有按标签比较的音乐模式，也有找相似但不完全相同图片的图片模式。"
+    ],
+    [
+     "You use Windows or Linux, or a Mac older than macOS 26. dupeGuru runs on all of them.",
+     "你用 Windows、Linux，或系统低于 macOS 26 的 Mac。dupeGuru 都能运行。"
+    ]
+   ],
+   "faq": [
+    [
+     [
+      "Is dupeGuru still maintained?",
+      "dupeGuru 还在维护吗？"
+     ],
+     [
+      "Its latest release, 4.3.1, is from July 2022. The repository still received commits in November 2026, and its README asks for help with maintaining the macOS and Linux versions.",
+      "它最近一次发布是 2022 年 7 月的 4.3.1。仓库在 2026 年 11 月仍有提交，README 里在征集人手维护 macOS 和 Linux 版本。"
+     ]
+    ],
+    [
+     [
+      "Can Winnow find duplicates on a NAS?",
+      "Winnow 能查 NAS 上的重复文件吗？"
+     ],
+     [
+      "Yes. Add the network drive as a location. Comparing by size and name reads no file contents and takes seconds; comparing by content is byte-exact. Removed files go to a staging folder on the same drive, because network drives have no Trash.",
+      "能。把网络硬盘加为扫描位置即可。按大小和名称比较不读文件内容，几秒就完；按内容比较是逐字节核对。移除的文件进同一块硬盘上的暂存文件夹，因为网络硬盘没有废纸篓。"
+     ]
+    ],
+    [
+     [
+      "Does Winnow find similar pictures, or music by its tags?",
+      "Winnow 能找相似图片，或按标签比较音乐吗？"
+     ],
+     [
+      "No. Winnow matches exact duplicates only. dupeGuru’s Picture and Music modes do that.",
+      "不能。Winnow 只认完全相同的重复文件。这些要用 dupeGuru 的图片模式和音乐模式。"
+     ]
+    ]
+   ]
+  }
+ ]
+}

@@ -6,3 +6,4 @@
 - [Source code](https://github.com/chengffei/winnow)
 - [Latest release](https://github.com/chengffei/winnow/releases/latest)
 - Install: `curl -fsSL https://raw.githubusercontent.com/chengffei/winnow/main/install.sh | bash`
+- Alternative pages: [Winnow as an alternative to Gemini 2](https://chengffei.github.io/winnow/alternatives/gemini-2/), [Winnow as an alternative to dupeGuru](https://chengffei.github.io/winnow/alternatives/dupeguru/)
