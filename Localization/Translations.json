@@ -1016,6 +1016,15 @@
   "zh-Hans": "扩展名保留。同一文件夹里有多个文件时加数字后缀：名称 1、名称 2。",
   "zh-Hant": "副檔名保留。同一資料夾裡有多個檔案時加數字後綴：名稱 1、名稱 2。"
  },
+ "Empty": {
+  "zh-Hans": "空的",
+  "zh-Hant": "空的",
+  "ja": "空",
+  "ko": "비어 있음",
+  "fr": "Vide",
+  "de": "Leer",
+  "es": "Vacío"
+ },
  "Empty Folders": {
   "de": "Leere Ordner",
   "es": "Carpetas vacías",

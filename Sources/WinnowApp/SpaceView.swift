@@ -96,6 +96,7 @@ struct SpaceView: View {
         } else {
             ContentUnavailableView(L("Not Scanned Yet"), systemImage: "chart.pie",
                                    description: Text(L("Add a location and click Scan.")))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -296,6 +297,14 @@ struct Sunburst: View {
             let g = Geometry(geo.size)
             ZStack {
                 Canvas { context, _ in
+                    // Nothing left inside: a pale ring, so the page does not look broken.
+                    if segments.isEmpty {
+                        var ring = Path()
+                        ring.addEllipse(in: CGRect(x: g.center.x - g.hole - g.ring, y: g.center.y - g.hole - g.ring,
+                                                   width: 2 * (g.hole + g.ring), height: 2 * (g.hole + g.ring)))
+                        ring.addEllipse(in: CGRect(x: g.center.x - g.hole, y: g.center.y - g.hole, width: 2 * g.hole, height: 2 * g.hole))
+                        context.fill(ring, with: .color(Color(white: 0.9)), style: FillStyle(eoFill: true))
+                    }
                     for s in segments {
                         let inner = g.hole + CGFloat(s.depth - 1) * g.ring + 1
                         var path = Path()
@@ -337,7 +346,10 @@ struct Sunburst: View {
             if node !== focus, focus.size > 0 {
                 Text(L("%@ of this folder", (Double(node.size) / Double(focus.size)).formatted(.percent.precision(.fractionLength(0...1)))))
                     .font(.caption).foregroundStyle(.secondary)
-            } else if focus.parent != nil {
+            } else if focus.children.isEmpty {
+                Text(L("Empty")).font(.caption).foregroundStyle(.secondary)
+            }
+            if focus.parent != nil, node === focus {
                 Text(L("Click to go up")).font(.caption).foregroundStyle(.secondary)
             }
         }
