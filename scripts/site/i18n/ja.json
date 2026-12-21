@@ -12,7 +12,7 @@
  "Duplicates, empty folders, cluttered names and needlessly nested folders, on your Mac or your NAS. Every file is re-checked before anything moves, and the default is a staging folder you can undo.": "重複ファイル、空のフォルダ、散らかったファイル名、無駄な入れ子フォルダを、MacでもNASでも整理します。動かす前に全ファイルを再確認し、既定では取り消せる一時保管フォルダへ移します。",
  "Download Winnow": "Winnowをダウンロード",
  "View on GitHub": "GitHubで見る",
- "Free and open source. Native Mac app. macOS 14 or later, Apple silicon.": "無料でオープンソース。ネイティブMac App。macOS 14以降、Appleシリコン。",
+ "Free and open source. Native Mac app. macOS 26 or later, Apple silicon and Intel.": "無料でオープンソース。ネイティブMac App。macOS 26以降、AppleシリコンとIntelに対応。",
  "Winnow duplicate results: groups sorted by space freed, each copy marked keep or remove": "Winnowの重複ファイル結果：解放できる容量順に並んだグループと、各コピーの「残す」「削除」の印",
  "What is Winnow?": "Winnowとは？",
  "Winnow is a free, open-source Mac app for tidying up folders, including on network drives (SMB and NAS). It finds duplicate files and empty folders, takes unwanted text out of file names, unwraps folders that hold only one folder or a few files, and finds files scattered across many folders. Scanning uses the fast czkawka engine; every file operation is Winnow’s own, previewed first and undoable.": "Winnowは、ネットワークドライブ（SMB、NAS）上でも使える、フォルダ整理のための無料・オープンソースのMac Appです。重複ファイルと空のフォルダを見つけ、ファイル名から不要な文字を取り除き、フォルダ1つや数個のファイルだけを包んだフォルダを解き、あちこちに散らばったファイルを探し出します。スキャンには高速なczkawkaエンジンを使い、ファイル操作はすべてWinnow自身が行います。事前にプレビューでき、取り消しも可能です。",
@@ -41,7 +41,7 @@
  "Double-click Winnow. When macOS says it can’t verify the developer, click Done.": "Winnowをダブルクリック。macOSが開発元を検証できないと表示したら、「完了」をクリックします。",
  "Allow in Settings": "設定で許可",
  "In System Settings › Privacy &amp; Security, scroll down and click Open Anyway.": "「システム設定 › プライバシーとセキュリティ」で下までスクロールし、「このまま開く」をクリックします。",
- "Requires macOS 14 or later on Apple silicon. To scan protected places such as Desktop and Documents, give Winnow Full Disk Access in System Settings › Privacy &amp; Security.": "macOS 14以降、Appleシリコン搭載のMacが必要です。デスクトップや書類など保護された場所をスキャンするには、「システム設定 › プライバシーとセキュリティ」でWinnowに「フルディスクアクセス」を許可してください。",
+ "Requires macOS 26 or later. To scan protected places such as Desktop and Documents, give Winnow Full Disk Access in System Settings › Privacy &amp; Security.": "macOS 26以降が必要です。デスクトップや書類など保護された場所をスキャンするには、「システム設定 › プライバシーとセキュリティ」でWinnowに「フルディスクアクセス」を許可してください。",
  "FAQ": "よくある質問",
  "Common questions about installing and using Winnow.": "Winnowのインストールと使い方についてのよくある質問。",
  "How do I find duplicate files on a Mac or a NAS?": "MacやNASで重複ファイルを見つけるには？",
@@ -57,7 +57,7 @@
  "Why does macOS say it can’t verify the developer?": "macOSが開発元を検証できないと表示するのはなぜ？",
  "Winnow isn’t notarized by Apple. Install with the Terminal command to avoid the warning, or open the app once, dismiss the warning, then click Open Anyway in System Settings › Privacy &amp; Security.": "WinnowはAppleの公証を受けていません。ターミナルのコマンドでインストールすれば警告は出ません。または一度Appを開いて警告を閉じ、「システム設定 › プライバシーとセキュリティ」で「このまま開く」をクリックしてください。",
  "Does Winnow work on Intel Macs?": "Intel搭載のMacで使えますか？",
- "Not yet. Winnow currently needs a Mac with Apple silicon and macOS 14 or later.": "まだ使えません。現在はAppleシリコンとmacOS 14以降を搭載したMacが必要です。",
+ "Yes. The standard download is universal and runs on Intel and Apple silicon; Macs with Apple silicon can take the smaller Apple silicon build instead. Either way it needs macOS 26 or later.": "はい。標準のダウンロードはユニバーサル版で、IntelとAppleシリコンの両方で動きます。Appleシリコン搭載のMacでは、より小さいAppleシリコン版も選べます。どちらもmacOS 26以降が必要です。",
  "Winnow is open source under the GPL-3.0, in eight languages": "WinnowはGPL-3.0のオープンソース、8言語に対応",
  "Made by <a href=\"https://github.com/chengffei\">Felix Atelier</a> · Version {{VERSION}} · Last updated <time datetime=\"{{UPDATED}}\">{{UPDATED_L}}</time>": "制作 <a href=\"https://github.com/chengffei\">Felix Atelier</a> · バージョン {{VERSION}} · 最終更新 <time datetime=\"{{UPDATED}}\">{{UPDATED_L}}</time>"
 }

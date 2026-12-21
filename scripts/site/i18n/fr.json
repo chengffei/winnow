@@ -12,7 +12,7 @@
  "Duplicates, empty folders, cluttered names and needlessly nested folders, on your Mac or your NAS. Every file is re-checked before anything moves, and the default is a staging folder you can undo.": "Doublons, dossiers vides, noms encombrés et dossiers imbriqués sans raison, sur votre Mac ou votre NAS. Chaque fichier est revérifié avant tout déplacement, et par défaut tout va dans un dossier d’attente que vous pouvez annuler.",
  "Download Winnow": "Télécharger Winnow",
  "View on GitHub": "Voir sur GitHub",
- "Free and open source. Native Mac app. macOS 14 or later, Apple silicon.": "Gratuit et open source. App Mac native. macOS 14 ou version ultérieure, puce Apple.",
+ "Free and open source. Native Mac app. macOS 26 or later, Apple silicon and Intel.": "Gratuit et open source. App Mac native. macOS 26 ou version ultérieure, puce Apple et Intel.",
  "Winnow duplicate results: groups sorted by space freed, each copy marked keep or remove": "Résultats de doublons dans Winnow : groupes triés par espace libéré, chaque copie marquée à garder ou à supprimer",
  "What is Winnow?": "Qu’est-ce que Winnow ?",
  "Winnow is a free, open-source Mac app for tidying up folders, including on network drives (SMB and NAS). It finds duplicate files and empty folders, takes unwanted text out of file names, unwraps folders that hold only one folder or a few files, and finds files scattered across many folders. Scanning uses the fast czkawka engine; every file operation is Winnow’s own, previewed first and undoable.": "Winnow est une app Mac gratuite et open source pour mettre de l’ordre dans vos dossiers, y compris sur les disques réseau (SMB et NAS). Elle trouve les fichiers en double et les dossiers vides, retire le texte superflu des noms de fichiers, défait les dossiers qui ne contiennent qu’un dossier ou quelques fichiers, et retrouve les fichiers éparpillés dans de nombreux dossiers. L’analyse s’appuie sur le moteur rapide czkawka ; toutes les opérations sur les fichiers sont faites par Winnow, avec aperçu préalable et annulation possible.",
@@ -41,7 +41,7 @@
  "Double-click Winnow. When macOS says it can’t verify the developer, click Done.": "Double-cliquez sur Winnow. Quand macOS indique qu’il ne peut pas vérifier le développeur, cliquez sur Terminé.",
  "Allow in Settings": "Autorisez dans Réglages",
  "In System Settings › Privacy &amp; Security, scroll down and click Open Anyway.": "Dans Réglages Système › Confidentialité et sécurité, faites défiler vers le bas et cliquez sur Ouvrir quand même.",
- "Requires macOS 14 or later on Apple silicon. To scan protected places such as Desktop and Documents, give Winnow Full Disk Access in System Settings › Privacy &amp; Security.": "Nécessite macOS 14 ou version ultérieure sur puce Apple. Pour analyser des emplacements protégés comme Bureau et Documents, accordez à Winnow l’Accès complet au disque dans Réglages Système › Confidentialité et sécurité.",
+ "Requires macOS 26 or later. To scan protected places such as Desktop and Documents, give Winnow Full Disk Access in System Settings › Privacy &amp; Security.": "Nécessite macOS 26 ou version ultérieure. Pour analyser des emplacements protégés comme Bureau et Documents, accordez à Winnow l’Accès complet au disque dans Réglages Système › Confidentialité et sécurité.",
  "FAQ": "FAQ",
  "Common questions about installing and using Winnow.": "Questions fréquentes sur l’installation et l’utilisation de Winnow.",
  "How do I find duplicate files on a Mac or a NAS?": "Comment trouver les fichiers en double sur un Mac ou un NAS ?",
@@ -57,7 +57,7 @@
  "Why does macOS say it can’t verify the developer?": "Pourquoi macOS dit-il ne pas pouvoir vérifier le développeur ?",
  "Winnow isn’t notarized by Apple. Install with the Terminal command to avoid the warning, or open the app once, dismiss the warning, then click Open Anyway in System Settings › Privacy &amp; Security.": "Winnow n’est pas notarié par Apple. Installez-le avec la commande Terminal pour éviter l’avertissement, ou ouvrez l’app une fois, fermez l’avertissement, puis cliquez sur Ouvrir quand même dans Réglages Système › Confidentialité et sécurité.",
  "Does Winnow work on Intel Macs?": "Winnow fonctionne-t-il sur les Mac Intel ?",
- "Not yet. Winnow currently needs a Mac with Apple silicon and macOS 14 or later.": "Pas encore. Winnow nécessite pour l’instant un Mac à puce Apple sous macOS 14 ou version ultérieure.",
+ "Yes. The standard download is universal and runs on Intel and Apple silicon; Macs with Apple silicon can take the smaller Apple silicon build instead. Either way it needs macOS 26 or later.": "Oui. Le téléchargement standard est universel et fonctionne sur Intel comme sur puce Apple ; les Mac à puce Apple peuvent prendre la version Apple Silicon, plus légère. Dans les deux cas, macOS 26 ou version ultérieure est requis.",
  "Winnow is open source under the GPL-3.0, in eight languages": "Winnow est open source sous GPL-3.0, en huit langues",
  "Made by <a href=\"https://github.com/chengffei\">Felix Atelier</a> · Version {{VERSION}} · Last updated <time datetime=\"{{UPDATED}}\">{{UPDATED_L}}</time>": "Créé par <a href=\"https://github.com/chengffei\">Felix Atelier</a> · Version {{VERSION}} · Mis à jour le <time datetime=\"{{UPDATED}}\">{{UPDATED_L}}</time>"
 }

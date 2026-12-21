@@ -7,7 +7,8 @@
 # the published SHA-256, a valid code signature, and the expected bundle ID and team.
 set -euo pipefail
 
-[ "$(uname -m)" = arm64 ] || { echo "error: Winnow needs a Mac with Apple silicon" >&2; exit 1; }
+# Apple silicon gets the smaller arm64-only build; Intel Macs the universal one.
+[ "$(sw_vers -productVersion | cut -d. -f1)" -ge 26 ] || { echo "error: Winnow needs macOS 26 or later" >&2; exit 1; }
 
 REPO="chengffei/winnow"
 BUNDLE_ID="com.chengffei.winnow"
@@ -21,7 +22,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 # Fixed asset names on the latest release; the GitHub API is rate-limited for anonymous use.
 BASE="https://github.com/$REPO/releases/latest/download"
-ZIP_NAME="Winnow.zip"
+if [ "$(sysctl -n hw.optional.arm64 2>/dev/null)" = 1 ]; then ZIP_NAME="Winnow-AppleSilicon.zip"; else ZIP_NAME="Winnow.zip"; fi
 
 echo "==> Downloading the latest Winnow"
 curl -fsSL "$BASE/$ZIP_NAME" -o "$WORK/$ZIP_NAME"

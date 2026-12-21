@@ -133,7 +133,7 @@ def head(lang, page, faq):
         "description": page["app_description"],
         "applicationCategory": "UtilitiesApplication",
         "applicationSubCategory": "Duplicate file finder",
-        "operatingSystem": "macOS 14 or later",
+        "operatingSystem": "macOS 26 or later",
         "softwareVersion": VERSION,
         "dateModified": TODAY.isoformat(),
         "inLanguage": page["html_lang"],

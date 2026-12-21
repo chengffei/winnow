@@ -261,11 +261,11 @@ struct CopyRow: View {
                 Label(L("Reference"), systemImage: "lock.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .frame(width: 110, alignment: .leading)
+                    .frame(minWidth: 110, alignment: .leading)
                     .help(L("This copy is in a “compare only” location and is never removed."))
             } else {
                 KeepDeletePill(mark: file.mark, set: set)
-                    .frame(width: 110, alignment: .leading)
+                    .frame(minWidth: 110, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 2) {
                 PathCrumbs(path: file.path)

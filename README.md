@@ -4,7 +4,7 @@ A native macOS app for tidying up folders, including on network drives (SMB/NAS)
 
 Winnow is a Mac-style interface on top of the [czkawka](https://github.com/qarmin/czkawka) scanning engine. The engine is fast and thorough; Winnow adds a workflow that is safe and easy to follow.
 
-> **Status: early (0.4).** Available in 8 languages. Requires macOS 14 or later on Apple silicon.
+> **Status: early (0.5).** Available in 8 languages. Requires macOS 26 or later, on Apple silicon or Intel.
 
 ## Install
 
@@ -14,9 +14,9 @@ Winnow is a Mac-style interface on top of the [czkawka](https://github.com/qarmi
 curl -fsSL https://raw.githubusercontent.com/chengffei/winnow/main/install.sh | bash
 ```
 
-The [script](install.sh) downloads the latest release, checks its SHA-256, code signature, bundle ID and developer team, and puts Winnow in Applications. Downloads made this way are not quarantined, so macOS opens Winnow without a warning.
+The [script](install.sh) downloads the latest release (the Apple silicon build on Apple silicon, the universal one on Intel), checks its SHA-256, code signature, bundle ID and developer team, and puts Winnow in Applications. Downloads made this way are not quarantined, so macOS opens Winnow without a warning.
 
-**Or download the disk image**: [Winnow-0.4.0.dmg](https://github.com/chengffei/winnow/releases/download/v0.4.0/Winnow-0.4.0.dmg), then drag Winnow into Applications. Winnow is signed but not notarized, so macOS blocks the first launch: open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*.
+**Or download the disk image**: [Winnow-0.5.0.dmg](https://github.com/chengffei/winnow/releases/download/v0.5.0/Winnow-0.5.0.dmg) runs on any Mac; [Winnow-0.5.0-AppleSilicon.dmg](https://github.com/chengffei/winnow/releases/download/v0.5.0/Winnow-0.5.0-AppleSilicon.dmg) is smaller and runs only on Apple silicon. Drag Winnow into Applications. Winnow is signed but not notarized, so macOS blocks the first launch: open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*.
 
 To scan folders macOS protects (Desktop, Documents, other apps' data), give Winnow **Full Disk Access** in *System Settings › Privacy & Security*. Winnow lists every folder it could not read.
 
@@ -34,6 +34,7 @@ Each of these shows a preview first, changes only the rows you tick, and can und
 
 - **Remove Text from Names.** Takes unwanted text, such as a site's tag, out of every file name that contains it. Several texts at once; the list is kept between launches. **Suggest** lists the texts many file names share, so you tick them instead of typing.
 - **Nested Folders.** Finds folders that only wrap one folder or a few files, as download tools like to make, and moves what is inside out. The moved items can take the folder's name, and the emptied folder is removed: to the Trash, or deleted on a drive that has none. In a folder with several files, the main file is told from small leftovers by size: subtitles named after it follow it, and links, notes and promo clips go to the staging folder.
+- **Space Used.** Shows what takes up the space in a folder, a drive or the whole Mac as rings: the middle is the folder you are in and each ring further out is one level deeper. Click a ring to go in, the middle to go back up. Sizes are what files occupy on disk, hidden files included, and other mounted volumes are not counted twice. Show any item in Finder or move it to the Trash.
 - **Find Files.** Reads the file names of the chosen locations once, then filters by name and type as you type (`.mkv` finds by extension). Ticked files move into one folder; a name already there gets a number, so nothing is replaced. Or set them aside in the staging folder.
 
 In every list you can select several rows and tick them together, and show any row in Finder.
@@ -61,6 +62,8 @@ swift test                      # needs Xcode's toolchain: DEVELOPER_DIR=/Applic
 ```
 
 `scripts/bundle.sh` downloads the pinned czkawka_cli release (12.0.2) into `ThirdParty/` and puts it inside the app.
+
+czkawka publishes only an Apple silicon build for macOS, so the universal release carries an Intel czkawka_cli built from the same tag: `scripts/build-cli-intel.sh` (needs rustup with the `x86_64-apple-darwin` target), then `scripts/make-release.sh` makes both the universal and the Apple silicon packages.
 
 ## How it works
 
