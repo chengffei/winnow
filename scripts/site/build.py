@@ -13,6 +13,10 @@ import json
 import re
 from pathlib import Path
 
+# 语言按钮图标（和 Leaf、Nib 官网一致）
+GLOBE_SVG = '<svg class="globe" viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6.4"/><ellipse cx="8" cy="8" rx="2.8" ry="6.4"/><path d="M1.6 8h12.8M2.6 4.8h10.8M2.6 11.2h10.8"/></g></svg>'
+CHEVRON_SVG = '<svg class="chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.8l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).parent
 TEMPLATE = HERE / "index.template.html"
@@ -108,7 +112,7 @@ def language_menu(current):
             href = "./" if not PAGES[current]["dir"] else "../"
         links.append(f'<a href="{href}" hreflang="{page["html_lang"]}" lang="{page["html_lang"]}">{page["name"]}</a>')
     return ('<details class="langs"><summary class="lang-toggle" aria-label="Language">'
-            f'{PAGES[current]["name"]}</summary><div class="langs-menu">' + "".join(links) + "</div></details>")
+            f'{GLOBE_SVG}<span>{PAGES[current]["name"]}</span>{CHEVRON_SVG}</summary><div class="langs-menu">' + "".join(links) + "</div></details>")
 
 
 def plain(fragment):
@@ -163,7 +167,7 @@ def head(lang, page, faq):
         f'<link rel="canonical" href="{page["url"]}">',
         *alternates,
         f'<link rel="alternate" type="text/plain" title="llms.txt" href="{SITE}llms.txt">',
-        '<meta name="theme-color" content="#ffffff">',
+        '<meta name="theme-color" content="#f4f6f8">',
         '<meta property="og:type" content="website">',
         '<meta property="og:site_name" content="Winnow">',
         f'<meta property="og:url" content="{page["url"]}">',
