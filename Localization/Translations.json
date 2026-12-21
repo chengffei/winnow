@@ -89,6 +89,24 @@
   "zh-Hans": "%@ 组 · 可释放 %@",
   "zh-Hant": "%@ 組 · 可釋放 %@"
  },
+ "%@ in %ld files.": {
+  "zh-Hans": "共 %@，%ld 个文件。",
+  "zh-Hant": "共 %@，%ld 個檔案。",
+  "ja": "%@、ファイル %ld 個。",
+  "ko": "%@, 파일 %ld개.",
+  "fr": "%@ dans %ld fichiers.",
+  "de": "%@ in %ld Dateien.",
+  "es": "%@ en %ld archivos."
+ },
+ "%@ is freed once you empty the Trash.": {
+  "zh-Hans": "清倒废纸篓后释放 %@。",
+  "zh-Hant": "清倒垃圾桶後釋放 %@。",
+  "ja": "ゴミ箱を空にすると %@ が空きます。",
+  "ko": "휴지통을 비우면 %@이(가) 확보됩니다.",
+  "fr": "%@ seront libérés une fois la corbeille vidée.",
+  "de": "%@ werden frei, sobald der Papierkorb geleert ist.",
+  "es": "Se liberan %@ al vaciar la papelera."
+ },
  "%@ is not connected. Connect or remove it to scan.": {
   "de": "%@ ist nicht verbunden. Verbinden oder entfernen, um zu scannen.",
   "es": "%@ no está conectado. Conéctalo o quítalo para analizar.",
@@ -151,6 +169,15 @@
   "ko": "후보 %@ / %@",
   "zh-Hans": "%@ / %@ 个候选",
   "zh-Hant": "%@ / %@ 個候選"
+ },
+ "%@ of this folder": {
+  "zh-Hans": "占本文件夹 %@",
+  "zh-Hant": "佔本資料夾 %@",
+  "ja": "このフォルダの %@",
+  "ko": "이 폴더의 %@",
+  "fr": "%@ de ce dossier",
+  "de": "%@ dieses Ordners",
+  "es": "%@ de esta carpeta"
  },
  "%@ scans": {
   "de": "%@ Scans",
@@ -269,6 +296,15 @@
   "zh-Hans": "匹配 %ld 个文件；已勾选 %ld 个。",
   "zh-Hant": "符合 %ld 個檔案；已勾選 %ld 個。"
  },
+ "%ld folders could not be read.": {
+  "zh-Hans": "%ld 个文件夹读不了。",
+  "zh-Hant": "%ld 個資料夾讀不了。",
+  "ja": "%ld 個のフォルダを読み込めませんでした。",
+  "ko": "폴더 %ld개를 읽지 못했습니다.",
+  "fr": "%ld dossiers n’ont pas pu être lus.",
+  "de": "%ld Ordner konnten nicht gelesen werden.",
+  "es": "No se pudieron leer %ld carpetas."
+ },
  "%ld folders excluded": {
   "de": "%ld Ordner ausgeschlossen",
   "es": "%ld carpetas excluidas",
@@ -287,6 +323,15 @@
   "zh-Hans": "找到 %ld 个文件夹。",
   "zh-Hant": "找到 %ld 個資料夾。"
  },
+ "%ld folders read, %@ so far…": {
+  "zh-Hans": "已读 %ld 个文件夹，共 %@…",
+  "zh-Hant": "已讀 %ld 個資料夾，共 %@…",
+  "ja": "%ld 個のフォルダを読み込み、ここまで %@…",
+  "ko": "폴더 %ld개 읽음, 지금까지 %@…",
+  "fr": "%ld dossiers lus, %@ jusqu’ici…",
+  "de": "%ld Ordner gelesen, bisher %@ …",
+  "es": "%ld carpetas leídas, %@ hasta ahora…"
+ },
  "%ld set aside": {
   "de": "%ld beiseitegelegt",
   "es": "%ld apartados",
@@ -304,6 +349,15 @@
   "ko": "작은 파일 %ld개를 보관 폴더로 옮겼습니다.",
   "zh-Hans": "%ld 个小杂项文件已移到暂存文件夹。",
   "zh-Hant": "%ld 個小雜項檔案已移到暫存資料夾。"
+ },
+ "%ld smaller files": {
+  "zh-Hans": "其余 %ld 个小文件",
+  "zh-Hant": "其餘 %ld 個小檔案",
+  "ja": "その他の小さなファイル %ld 個",
+  "ko": "나머지 작은 파일 %ld개",
+  "fr": "%ld fichiers plus petits",
+  "de": "%ld kleinere Dateien",
+  "es": "%ld archivos más pequeños"
  },
  "%ld the drive refused to move, perhaps because a file is open": {
   "de": "%ld vom Laufwerk abgelehnt, vielleicht weil eine Datei geöffnet ist",
@@ -377,6 +431,15 @@
   "zh-Hans": "添加位置…",
   "zh-Hant": "加入位置…"
  },
+ "Add a location and click Scan.": {
+  "zh-Hans": "添加位置后点「扫描」。",
+  "zh-Hant": "加入位置後點「掃描」。",
+  "ja": "場所を追加して「スキャン」をクリックします。",
+  "ko": "위치를 추가하고 ‘스캔’을 클릭하세요.",
+  "fr": "Ajoutez un emplacement et cliquez sur Analyser.",
+  "de": "Füge einen Ort hinzu und klicke auf „Scannen“.",
+  "es": "Añade una ubicación y haz clic en Analizar."
+ },
  "Add a location to scan first.": {
   "de": "Füge zuerst einen Ort zum Scannen hinzu.",
   "es": "Primero añade una ubicación.",
@@ -439,6 +502,15 @@
   "ko": "전체",
   "zh-Hans": "全部",
   "zh-Hant": "全部"
+ },
+ "All Locations": {
+  "zh-Hans": "全部位置",
+  "zh-Hant": "全部位置",
+  "ja": "すべての場所",
+  "ko": "모든 위치",
+  "fr": "Tous les emplacements",
+  "de": "Alle Orte",
+  "es": "Todas las ubicaciones"
  },
  "All cores": {
   "de": "Alle Kerne",
@@ -746,6 +818,15 @@
   "zh-Hans": "清除全部扫描历史？",
   "zh-Hant": "清除全部掃描歷史？"
  },
+ "Click to go up": {
+  "zh-Hans": "点这里返回上一层",
+  "zh-Hant": "點這裡返回上一層",
+  "ja": "クリックで上の階層へ",
+  "ko": "클릭하면 상위로",
+  "fr": "Cliquez pour remonter",
+  "de": "Klicken, um nach oben zu gehen",
+  "es": "Haz clic para subir"
+ },
  "Collect files": {
   "de": "Dateien sammeln",
   "es": "Reunir archivos",
@@ -826,6 +907,15 @@
   "ko": "내용을 바이트 단위로 비교하지 않았습니다. 삭제 전에 열어서 확인하세요.",
   "zh-Hans": "内容没有逐字节核对，处理前建议打开确认。",
   "zh-Hant": "內容沒有逐位元組核對，處理前建議打開確認。"
+ },
+ "Could not move “%@” to the Trash: %@": {
+  "zh-Hans": "「%@」移不到废纸篓：%@",
+  "zh-Hant": "「%@」移不到垃圾桶：%@",
+  "ja": "「%@」をゴミ箱に入れられませんでした：%@",
+  "ko": "‘%@’을(를) 휴지통으로 옮기지 못했습니다: %@",
+  "fr": "Impossible de placer « %@ » dans la corbeille : %@",
+  "de": "„%@“ konnte nicht in den Papierkorb gelegt werden: %@",
+  "es": "No se pudo mover «%@» a la papelera: %@"
  },
  "Current Name": {
   "de": "Aktueller Name",
@@ -1511,6 +1601,15 @@
   "zh-Hans": "移到废纸篓",
   "zh-Hant": "移到垃圾桶"
  },
+ "Move to Trash…": {
+  "zh-Hans": "移到废纸篓…",
+  "zh-Hant": "移到垃圾桶…",
+  "ja": "ゴミ箱に入れる…",
+  "ko": "휴지통으로 이동…",
+  "fr": "Placer dans la corbeille…",
+  "de": "In den Papierkorb legen …",
+  "es": "Mover a la papelera…"
+ },
  "Move to a staging folder (recommended)": {
   "de": "In einen Zwischenordner verschieben (empfohlen)",
   "es": "Mover a una carpeta de espera (recomendado)",
@@ -1519,6 +1618,15 @@
   "ko": "임시 보관 폴더로 이동(권장)",
   "zh-Hans": "移到暂存文件夹（推荐）",
   "zh-Hant": "移到暫存資料夾（推薦）"
+ },
+ "Move “%@” to the Trash?": {
+  "zh-Hans": "把「%@」移到废纸篓？",
+  "zh-Hant": "把「%@」移到垃圾桶？",
+  "ja": "「%@」をゴミ箱に入れますか？",
+  "ko": "‘%@’을(를) 휴지통으로 이동할까요?",
+  "fr": "Placer « %@ » dans la corbeille ?",
+  "de": "„%@“ in den Papierkorb legen?",
+  "es": "¿Mover «%@» a la papelera?"
  },
  "Moved %@ items to the Trash, freeing %@.": {
   "de": "%@ Objekte in den Papierkorb gelegt, %@ frei.",
@@ -1600,6 +1708,15 @@
   "ko": "%ld개 항목을 옮겼습니다.",
   "zh-Hans": "已移动 %ld 项。",
   "zh-Hant": "已移動 %ld 項。"
+ },
+ "Moved “%@” to the Trash; %@ is freed once you empty it.": {
+  "zh-Hans": "已把「%@」移到废纸篓，清倒后释放 %@。",
+  "zh-Hant": "已把「%@」移到垃圾桶，清倒後釋放 %@。",
+  "ja": "「%@」をゴミ箱に入れました。空にすると %@ が空きます。",
+  "ko": "‘%@’을(를) 휴지통으로 옮겼습니다. 비우면 %@이(가) 확보됩니다.",
+  "fr": "« %@ » placé dans la corbeille ; %@ seront libérés une fois vidée.",
+  "de": "„%@“ in den Papierkorb gelegt; %@ werden frei, sobald er geleert ist.",
+  "es": "«%@» movido a la papelera; se liberan %@ al vaciarla."
  },
  "Moves the ticked files to a dated staging folder at the top of their drive, keeping their folders. Nothing is deleted; remove the staging folder yourself once you are sure.": {
   "de": "Verschiebt die markierten Dateien in einen datierten Zwischenordner auf oberster Ebene ihres Laufwerks, samt Ordnerstruktur. Nichts wird gelöscht; entferne den Zwischenordner selbst, wenn du sicher bist.",
@@ -1870,6 +1987,15 @@
   "ko": "연결 안 됨",
   "zh-Hans": "未连接",
   "zh-Hant": "未連線"
+ },
+ "Not Scanned Yet": {
+  "zh-Hans": "还没扫描",
+  "zh-Hant": "還沒掃描",
+  "ja": "まだスキャンしていません",
+  "ko": "아직 스캔하지 않음",
+  "fr": "Pas encore analysé",
+  "de": "Noch nicht gescannt",
+  "es": "Aún sin analizar"
  },
  "Not saved": {
   "de": "Nicht gespeichert",
@@ -2258,6 +2384,24 @@
   "zh-Hans": "保存本页的位置和设置。在侧栏点开即可恢复。",
   "zh-Hant": "儲存本頁的位置和設定。在側邊欄點開即可恢復。"
  },
+ "Scan": {
+  "zh-Hans": "扫描",
+  "zh-Hant": "掃描",
+  "ja": "スキャン",
+  "ko": "스캔",
+  "fr": "Analyser",
+  "de": "Scannen",
+  "es": "Analizar"
+ },
+ "Scan Again": {
+  "zh-Hans": "重新扫描",
+  "zh-Hant": "重新掃描",
+  "ja": "再スキャン",
+  "ko": "다시 스캔",
+  "fr": "Analyser à nouveau",
+  "de": "Erneut scannen",
+  "es": "Volver a analizar"
+ },
  "Scan Again…": {
   "de": "Erneut scannen …",
   "es": "Volver a analizar…",
@@ -2375,6 +2519,24 @@
   "zh-Hans": "在访达中显示",
   "zh-Hant": "在 Finder 中顯示"
  },
+ "Shows which folders and files take up the most space. Click a ring to go into a folder.": {
+  "zh-Hans": "看哪些文件夹和文件最占空间。点圆环进入文件夹。",
+  "zh-Hant": "看哪些資料夾和檔案最佔空間。點圓環進入資料夾。",
+  "ja": "どのフォルダやファイルが容量を使っているかを表示します。リングをクリックするとフォルダに入ります。",
+  "ko": "어떤 폴더와 파일이 공간을 가장 많이 쓰는지 보여 줍니다. 고리를 클릭하면 폴더로 들어갑니다.",
+  "fr": "Montre les dossiers et fichiers qui occupent le plus d’espace. Cliquez sur un anneau pour entrer dans un dossier.",
+  "de": "Zeigt, welche Ordner und Dateien am meisten Platz belegen. Klicke auf einen Ring, um in einen Ordner zu gehen.",
+  "es": "Muestra qué carpetas y archivos ocupan más espacio. Haz clic en un anillo para entrar en una carpeta."
+ },
+ "Sizes are the space files take on disk, hidden files included.": {
+  "zh-Hans": "大小按文件实际占用的磁盘空间算，含隐藏文件。",
+  "zh-Hant": "大小按檔案實際佔用的磁碟空間算，含隱藏檔案。",
+  "ja": "サイズはディスク上の使用量で、隠しファイルも含みます。",
+  "ko": "크기는 디스크에서 실제로 차지하는 공간이며 숨김 파일도 포함합니다.",
+  "fr": "Les tailles sont l’espace occupé sur le disque, fichiers cachés compris.",
+  "de": "Größen sind der belegte Platz auf der Festplatte, versteckte Dateien eingeschlossen.",
+  "es": "Los tamaños son el espacio ocupado en disco, incluidos los archivos ocultos."
+ },
  "Skip": {
   "de": "Überspringen",
   "es": "Omitir",
@@ -2419,6 +2581,15 @@
   "ko": "정렬",
   "zh-Hans": "排序",
   "zh-Hant": "排序"
+ },
+ "Space Used": {
+  "zh-Hans": "空间占用",
+  "zh-Hant": "空間佔用",
+  "ja": "使用領域",
+  "ko": "사용 공간",
+  "fr": "Espace utilisé",
+  "de": "Belegter Speicher",
+  "es": "Espacio usado"
  },
  "Speed": {
   "de": "Geschwindigkeit",

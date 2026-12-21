@@ -603,3 +603,73 @@ final class UnnesterTests: XCTestCase {
         XCTAssertNil(old.log)
     }
 }
+
+final class DiskUsageTests: XCTestCase {
+    var root: URL!
+
+    override func setUpWithError() throws {
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("winnow-space-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        root = URL(fileURLWithPath: ScanRunner.realPath(root.path))
+    }
+
+    override func tearDownWithError() throws { try? FileManager.default.removeItem(at: root) }
+
+    func write(_ rel: String, bytes: Int) {
+        let url = root.appendingPathComponent(rel)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        FileManager.default.createFile(atPath: url.path, contents: Data(repeating: 7, count: bytes))
+    }
+
+    /// What `du` would count: blocks on disk.
+    func allocated(_ rel: String) -> UInt64 {
+        var st = stat()
+        lstat(root.appendingPathComponent(rel).path, &st)
+        return UInt64(st.st_blocks) * 512
+    }
+
+    func testSizesHiddenFilesAndRemoval() throws {
+        let files = ["a/big.bin": 300_000, "a/b/c.bin": 50_000, ".hidden/secret.bin": 120_000, "top.txt": 10]
+        for (rel, n) in files { write(rel, bytes: n) }
+        let result = try XCTUnwrap(DiskUsage.scan([root.path]))
+        let tree = result.root
+        XCTAssertEqual(tree.size, files.keys.reduce(0) { $0 + allocated($1) })
+        XCTAssertEqual(tree.files, 4)
+        XCTAssertTrue(tree.children.contains { $0.name == ".hidden" }, "hidden folders count")
+        XCTAssertEqual(tree.children.map(\.size), tree.children.map(\.size).sorted(by: >), "largest first")
+
+        let a = try XCTUnwrap(tree.children.first { $0.name == "a" })
+        XCTAssertEqual(a.size, allocated("a/big.bin") + allocated("a/b/c.bin"))
+        let c = try XCTUnwrap(a.children.first { $0.name == "b" }?.children.first)
+        XCTAssertEqual(c.path, root.appendingPathComponent("a/b/c.bin").path)
+        XCTAssertEqual(c.lineage.map(\.name), [root.lastPathComponent, "a", "b", "c.bin"])
+
+        let before = tree.size
+        DiskUsage.remove(c)
+        XCTAssertEqual(tree.size, before - allocated("a/b/c.bin"))
+        XCTAssertEqual(a.size, allocated("a/big.bin"))
+        XCTAssertEqual(tree.files, 3)
+        XCTAssertNil(c.parent)
+    }
+
+    func testSmallFilesAreGathered() throws {
+        for i in 0..<(DiskUsage.filesKept + 20) { write("many/f\(i).bin", bytes: 5_000 + i * 100) }
+        let tree = try XCTUnwrap(DiskUsage.scan([root.path])).root
+        let many = try XCTUnwrap(tree.children.first)
+        XCTAssertEqual(many.children.count, DiskUsage.filesKept + 1)
+        let other = try XCTUnwrap(many.children.first { $0.isOther })
+        XCTAssertEqual(other.files, 20)
+        XCTAssertEqual(many.files, DiskUsage.filesKept + 20)
+    }
+
+    func testSeveralRootsAndCancel() throws {
+        write("x/1.bin", bytes: 1_000)
+        write("y/2.bin", bytes: 1_000)
+        let tree = try XCTUnwrap(DiskUsage.scan([root.path + "/x", root.path + "/y/"])).root
+        XCTAssertEqual(tree.name, "")
+        XCTAssertEqual(Set(tree.children.map(\.name)), ["x", "y"])
+        let progress = DiskUsage.Progress()
+        progress.cancel()
+        XCTAssertNil(DiskUsage.scan([root.path], progress: progress))
+    }
+}

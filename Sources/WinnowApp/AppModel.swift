@@ -14,6 +14,7 @@ enum Route: Hashable {
     case rename
     case nested
     case search
+    case space
     case history
     case result(UUID, Category)
 }

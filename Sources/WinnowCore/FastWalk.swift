@@ -121,8 +121,10 @@ public enum FastWalk {
         walk(roots, width: width, list: entries, visit: visit)
     }
 
-    /// The same walk over any listing of a folder. `unreadable` is told about folders that could not be listed.
+    /// The same walk over any listing of a folder. `unreadable` is told about folders that could not be listed;
+    /// folders named in `skipping` are not gone into.
     public static func walk<E, T>(_ roots: [String], width: Int = 8, list: @escaping @Sendable (String) -> [E]?,
+                                  skipping: Set<String> = skippedFolders,
                                   unreadable: (@Sendable (String) -> Void)? = nil,
                                   visit: @escaping @Sendable (_ dir: String, _ entries: [E]) -> (found: [T], descend: [String])) -> [T] {
         let cond = NSCondition()
@@ -150,7 +152,7 @@ public enum FastWalk {
 
                     cond.lock()
                     results += found
-                    queue += descend.filter { !skippedFolders.contains(($0 as NSString).lastPathComponent) }
+                    queue += descend.filter { !skipping.contains(($0 as NSString).lastPathComponent) }
                     busy -= 1
                     cond.broadcast()
                     cond.unlock()

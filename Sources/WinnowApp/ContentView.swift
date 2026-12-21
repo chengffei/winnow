@@ -21,6 +21,8 @@ struct ContentView: View {
                 NestedFoldersView(favorite: model.opened(.nested)).id(model.openedCount)
             case .search:
                 SearchView(favorite: model.opened(.search)).id(model.openedCount)
+            case .space:
+                SpaceView()
             case .history:
                 HistoryView()
             case .result(let id, let category):
@@ -58,6 +60,8 @@ struct Sidebar: View {
                 .tag(Route.nested)
             Label(L("Find Files"), systemImage: "magnifyingglass")
                 .tag(Route.search)
+            Label(L("Space Used"), systemImage: "chart.pie")
+                .tag(Route.space)
             Label(L("History"), systemImage: "clock.arrow.circlepath")
                 .tag(Route.history)
 

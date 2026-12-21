@@ -31,7 +31,7 @@ struct WinnowApp: App {
 }
 
 /// `WinnowApp --snapshot out.png` renders a screen with demo data offscreen and exits.
-/// WINNOW_SNAPSHOT_SCREEN = new | history | rename | nested | search | scanning | dups | empty | sheet | settings-general | settings-scan. Needs no screen-recording permission.
+/// WINNOW_SNAPSHOT_SCREEN = new | history | space | rename | nested | search | scanning | dups | empty | sheet | settings-general | settings-scan. Needs no screen-recording permission.
 @MainActor
 enum Snapshot {
     static func run(to file: URL, screen: String) {
@@ -59,6 +59,9 @@ enum Snapshot {
         case "nested":
             model.route = .nested
             root = AnyView(NavigationSplitView { Sidebar() } detail: { Demo.nested() }.environment(model))
+        case "space":
+            model.route = .space
+            root = AnyView(NavigationSplitView { Sidebar() } detail: { SpaceView(folders: [NSHomeDirectory()], demo: Demo.space()) }.environment(model))
         case "history":
             model.records = Demo.history(record)
             model.route = .history
@@ -173,6 +176,35 @@ enum Demo {
         var files = names.map { FileSearch.File(path: "\(dir)/\($0)") }
         for i in [2, 3, 4] { files[i].include = true }
         return SearchView(folders: [dir], text: ".srt", kinds: [.videos], files: files, destination: "/Volumes/hdd0/影视")
+    }
+
+    static func space() -> DiskUsage.Node {
+        let home = NSHomeDirectory()
+        func f(_ name: String, _ gb: Double, in dir: String) -> DiskUsage.Node {
+            DiskUsage.Node(name: name, path: dir + "/" + name, isFolder: false, size: UInt64(gb * 1e9))
+        }
+        func d(_ name: String, in dir: String, _ make: (String) -> [DiskUsage.Node]) -> DiskUsage.Node {
+            let path = dir + "/" + name
+            return DiskUsage.Node(name: name, path: path, isFolder: true, children: make(path))
+        }
+        let root = d((home as NSString).lastPathComponent, in: (home as NSString).deletingLastPathComponent) { h in [
+            d("Library", in: h) { l in [
+                d("Developer", in: l) { x in [
+                    d("Xcode", in: x) { y in [f("DerivedData.db", 18, in: y), f("iOS DeviceSupport.tar", 9.5, in: y)] },
+                    d("CoreSimulator", in: x) { y in [f("iPhone 17.img", 14, in: y), f("iPad Air.img", 6, in: y)] }
+                ] },
+                d("Caches", in: l) { x in [f("com.apple.Music", 3.2, in: x), f("Google", 2.4, in: x), f("Homebrew", 1.9, in: x)] },
+                d("Containers", in: l) { x in [f("WeChat", 11, in: x), f("Lark", 4.1, in: x)] }
+            ] },
+            d("Movies", in: h) { m in [f("Family 2025.mov", 21, in: m), f("Trip Raw Footage.mp4", 8.4, in: m), f("Clips.fcpbundle", 3, in: m)] },
+            d("Downloads", in: h) { x in [f("Xcode_17.dmg", 11.9, in: x), f("ubuntu-24.04.iso", 2.6, in: x),
+                                          DiskUsage.Node(name: "", path: x, isFolder: false, isOther: true, size: 1_800_000_000, files: 412)] },
+            d("Pictures", in: h) { x in [f("Photos Library.photoslibrary", 24, in: x)] },
+            d("Documents", in: h) { x in [d("Work", in: x) { y in [f("Archive.zip", 2.2, in: y), f("Reports", 1.1, in: y)] },
+                                          f("Notes.pdf", 0.4, in: x)] },
+            f(".docker.raw", 7.5, in: h)
+        ] }
+        return root
     }
 
     static func favorites() -> [Favorite] {
