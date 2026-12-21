@@ -8,7 +8,9 @@ public enum DiskUsage {
     /// A folder, a file, or the leftover small files of one folder gathered into one item.
     public final class Node: Identifiable, @unchecked Sendable {
         public let name: String
-        public let path: String
+        /// Set only on the nodes a scan starts from; the rest work out their path from their parent,
+        /// which saves a full path string per file on a disk with millions of them.
+        private let storedPath: String?
         public let isFolder: Bool
         /// Set on the item standing for a folder's smaller files; `files` says how many.
         public let isOther: Bool
@@ -19,10 +21,10 @@ public enum DiskUsage {
         public internal(set) var children: [Node]
         public internal(set) weak var parent: Node?
 
-        public init(name: String, path: String, isFolder: Bool, isOther: Bool = false,
+        public init(name: String, path: String?, isFolder: Bool, isOther: Bool = false,
                     size: UInt64 = 0, files: Int = 1, children: [Node] = []) {
             self.name = name
-            self.path = path
+            self.storedPath = path
             self.isFolder = isFolder
             self.isOther = isOther
             self.children = children.sorted { $0.size > $1.size }
@@ -34,6 +36,14 @@ public enum DiskUsage {
                 self.files = files
             }
             for child in children { child.parent = self }
+        }
+
+        public var path: String {
+            if let storedPath { return storedPath }
+            guard let parent else { return name }
+            let up = parent.path
+            if isOther { return up }
+            return up == "/" ? "/" + name : up + "/" + name
         }
 
         /// From the outermost node down to this one.
@@ -79,15 +89,18 @@ public enum DiskUsage {
     public static func scan(_ roots: [String], progress: Progress = Progress()) -> Result? {
         let roots = roots.map { $0.count > 1 && $0.hasSuffix("/") ? String($0.dropLast()) : $0 }
         // Other volumes mounted below a root (on / that includes /System/Volumes/Data) are left out.
-        let mounts = Set((FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil, options: []) ?? [])
-            .map { $0.standardizedFileURL.path }).subtracting(roots)
+        let mounts = mountPoints().subtracting(roots)
 
+        // Only a folder's largest files are kept by name, already during the walk:
+        // the rest is a count and a size, so millions of small files do not stay in memory.
         struct Folder: Sendable {
             let path: String
             let files: [(String, UInt64)]
+            let restCount: Int
+            let restSize: UInt64
             let folders: [String]
         }
-        let found: [Folder] = FastWalk.walk(roots, list: { list($0) }, skipping: [], unreadable: { progress.failed($0) }) { dir, entries in
+        var found: [Folder] = FastWalk.walk(roots, list: { list($0) }, skipping: [], unreadable: { progress.failed($0) }) { dir, entries in
             if progress.cancelled { return ([], []) }
             var files: [(String, UInt64)] = [], folders: [String] = []
             for e in entries {
@@ -99,26 +112,49 @@ public enum DiskUsage {
                 }
             }
             progress.add(bytes: files.reduce(0) { $0 + $1.1 })
-            return ([Folder(path: dir, files: files, folders: folders)], folders)
+            var restCount = 0, restSize: UInt64 = 0
+            if files.count > filesKept {
+                files.sort { $0.1 > $1.1 }
+                for f in files[filesKept...] { restCount += 1; restSize += f.1 }
+                files.removeSubrange(filesKept...)
+            }
+            return ([Folder(path: dir, files: files, restCount: restCount, restSize: restSize, folders: folders)], folders)
         }
         if progress.cancelled { return nil }
 
-        let byPath = Dictionary(found.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a })
+        var byPath = Dictionary(found.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a })
+        found = []
+        // Each folder's record is dropped once its node is made, so the two do not peak together.
         func build(_ path: String) -> Node {
-            let folder = byPath[path]
+            let folder = byPath.removeValue(forKey: path)
             var children = folder?.folders.map(build) ?? []
-            let files = (folder?.files ?? []).sorted { $0.1 > $1.1 }
-            children += files.prefix(filesKept).map { Node(name: $0.0, path: path + "/" + $0.0, isFolder: false, size: $0.1) }
-            let rest = files.dropFirst(filesKept)
-            if !rest.isEmpty {
-                children.append(Node(name: "", path: path, isFolder: false, isOther: true,
-                                     size: rest.reduce(0) { $0 + $1.1 }, files: rest.count))
+            children += (folder?.files ?? []).map { Node(name: $0.0, path: nil, isFolder: false, size: $0.1) }
+            if let folder, folder.restCount > 0 {
+                children.append(Node(name: "", path: nil, isFolder: false, isOther: true,
+                                     size: folder.restSize, files: folder.restCount))
             }
-            return Node(name: Paths.displayName(path), path: path, isFolder: true, children: children)
+            return Node(name: Paths.displayName(path), path: roots.contains(path) ? path : nil, isFolder: true, children: children)
         }
         let tops = roots.map(build)
         let root = tops.count == 1 ? tops[0] : Node(name: "", path: "", isFolder: true, children: tops)
         return Result(root: root, unreadable: progress.unreadable.sorted())
+    }
+
+    /// Every mount point, hidden system volumes and network shares included. MNT_NOWAIT reads the kernel's
+    /// list without asking any file system, so an unreachable NAS does not hold this up.
+    public static func mountPoints() -> Set<String> {
+        var list: UnsafeMutablePointer<statfs>?
+        let n = getmntinfo(&list, MNT_NOWAIT)
+        guard n > 0, let list else { return [] }
+        var out = Set<String>()
+        for i in 0..<Int(n) {
+            var info = list[i]
+            let path = withUnsafePointer(to: &info.f_mntonname) {
+                $0.withMemoryRebound(to: CChar.self, capacity: Int(MAXPATHLEN)) { String(cString: $0) }
+            }
+            if path != "/" { out.insert(path) }
+        }
+        return out
     }
 
     /// Takes a node out of the tree after it was moved to the Trash, so the sizes above it shrink.

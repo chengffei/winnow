@@ -673,3 +673,12 @@ final class DiskUsageTests: XCTestCase {
         XCTAssertNil(DiskUsage.scan([root.path], progress: progress))
     }
 }
+
+final class MountPointTests: XCTestCase {
+    /// The data volume is mounted below /; scanning / must not count it a second time.
+    func testHiddenSystemVolumesAreListed() {
+        let mounts = DiskUsage.mountPoints()
+        XCTAssertTrue(mounts.contains("/System/Volumes/Data"))
+        XCTAssertFalse(mounts.contains("/"))
+    }
+}

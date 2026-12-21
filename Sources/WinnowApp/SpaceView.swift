@@ -60,7 +60,11 @@ struct SpaceView: View {
             HStack {
                 Spacer()
                 if progress != nil {
-                    Button(L("Stop")) { progress?.cancel() }
+                    Button(L("Stop")) {
+                        // A folder on a drive that stopped answering can hold the walk up; do not wait for it.
+                        progress?.cancel()
+                        progress = nil
+                    }
                 } else {
                     Button(result == nil ? L("Scan") : L("Scan Again"), action: scan)
                         .buttonStyle(.borderedProminent)
@@ -233,6 +237,7 @@ struct SpaceView: View {
         Task {
             let done = await Task.detached { DiskUsage.scan(roots, progress: watch) }.value
             ticker.cancel()
+            guard progress === watch else { return }
             if let done {
                 result = done
                 focus = done.root
