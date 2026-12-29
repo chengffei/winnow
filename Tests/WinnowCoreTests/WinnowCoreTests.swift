@@ -153,6 +153,108 @@ final class ProcessorTests: XCTestCase {
         _ = report
     }
 
+    /// An entry as a scan would record it, read from the file on disk.
+    func entry(_ path: String, _ mark: Mark) throws -> FileEntry {
+        let attrs = try FileManager.default.attributesOfItem(atPath: path)
+        return FileEntry(path: path, size: (attrs[.size] as! NSNumber).uint64Value,
+                         modified: Int64((attrs[.modificationDate] as! Date).timeIntervalSince1970), mark: mark)
+    }
+
+    func record(_ files: [FileEntry], method: CompareMethod, folders: [String] = []) -> ScanRecord {
+        ScanRecord(config: ScanConfig(locations: [Location(path: root.path)], method: method),
+                   groups: files.isEmpty ? [] : [DupGroup(id: 7, size: files[0].size, files: files)],
+                   emptyFolders: folders.map { EmptyFolder(path: $0) })
+    }
+
+    func testSizeAndNameMatchWithDifferentContentIsSkipped() throws {
+        let a = try write("one/IMG_0001.BMP", Data(repeating: 1, count: 5000))
+        let b = try write("two/IMG_0001.BMP", Data(repeating: 2, count: 5000))
+        let files = [try entry(a, .keep), try entry(b, .delete)]
+
+        let bySizeName = Processor.check(record(files, method: .sizeName))
+        XCTAssertEqual(bySizeName.unconfirmed, [b])
+        XCTAssertTrue(bySizeName.items.isEmpty)
+
+        // The engine compared hashes, so its groups are not read again.
+        XCTAssertEqual(Processor.check(record(files, method: .hash)).items.map(\.path), [b])
+    }
+
+    func testSampleLooksAtTheEndOfLargeFiles() throws {
+        var bytes = Data(repeating: 3, count: 4 << 20)
+        let a = try write("big/a.bin", bytes)
+        bytes[bytes.count - 1] = 9
+        let b = try write("big/b.bin", bytes)
+        XCTAssertFalse(Processor.sameSample(a, b, size: UInt64(bytes.count)))
+        XCTAssertTrue(Processor.sameSample(a, a, size: UInt64(bytes.count)))
+    }
+
+    func testSameFileUnderTwoPathsIsNotACopy() throws {
+        let a = try write("links/x.bin", Data(repeating: 4, count: 3000))
+        let b = root.path + "/links/x-link.bin"
+        try FileManager.default.linkItem(atPath: a, toPath: b)
+        let report = Processor.check(record([try entry(a, .keep), try entry(b, .delete)], method: .hash))
+        XCTAssertEqual(report.unconfirmed, [b])
+        XCTAssertTrue(report.items.isEmpty)
+    }
+
+    func testExecuteLooksAgainBeforeEachItem() throws {
+        let blob = Data(repeating: 5, count: 4000)
+        let a = try write("r/a/x.bin", blob), b = try write("r/b/x.bin", blob), c = try write("r/c/x.bin", blob)
+        let report = Processor.check(record([try entry(a, .keep), try entry(b, .delete), try entry(c, .delete)], method: .hash))
+        XCTAssertEqual(report.items.count, 2)
+
+        // A marked file edited while the sheet was open is left; the other one still goes.
+        try Data("edited".utf8).write(to: URL(fileURLWithPath: b))
+        var outcome = Processor.execute(.delete, items: report.items, kept: report.kept)
+        XCTAssertEqual(outcome.done.map(\.path), [c])
+        XCTAssertEqual(outcome.failures.map(\.path), [b])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: b))
+
+        // Once the kept copy is gone, nothing else in its group is touched.
+        let d = try write("r/d/x.bin", blob)
+        let second = Processor.check(record([try entry(a, .keep), try entry(d, .delete)], method: .hash))
+        try FileManager.default.removeItem(atPath: a)
+        outcome = Processor.execute(.delete, items: second.items, kept: second.kept)
+        XCTAssertTrue(outcome.done.isEmpty)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: d))
+    }
+
+    func testDeletingAnEmptyFolderNeverTakesFilesWithIt() throws {
+        let fm = FileManager.default
+        let folder = root.path + "/empty"
+        try fm.createDirectory(atPath: folder + "/inner/deeper", withIntermediateDirectories: true)
+        _ = try write("empty/.DS_Store", Data([0]))
+        let report = Processor.check(record([], method: .hash, folders: [folder, folder + "/inner"]))
+        XCTAssertEqual(report.items.count, 2)
+
+        // A file that arrives after the check keeps the folder.
+        let late = try write("empty/inner/late.txt", Data("new".utf8))
+        var outcome = Processor.execute(.delete, items: report.items)
+        XCTAssertTrue(outcome.done.isEmpty)
+        XCTAssertTrue(fm.fileExists(atPath: late))
+        XCTAssertThrowsError(try Processor.removeEmptyFolder(folder))
+        XCTAssertTrue(fm.fileExists(atPath: late))
+
+        // Without it, the folder goes, and the folder inside it counts as done too.
+        try fm.removeItem(atPath: late)
+        outcome = Processor.execute(.delete, items: report.items)
+        XCTAssertEqual(outcome.done.count, 2)
+        XCTAssertTrue(outcome.failures.isEmpty, "\(outcome.failures)")
+        XCTAssertFalse(fm.fileExists(atPath: folder))
+    }
+
+    func testSymbolicLinkCountsAsContent() throws {
+        let fm = FileManager.default
+        let folder = root.path + "/holder", target = root.path + "/target"
+        try fm.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        try fm.createDirectory(atPath: target, withIntermediateDirectories: true)
+        XCTAssertTrue(Processor.isStillEmpty(folder))
+        try fm.createSymbolicLink(atPath: folder + "/link", withDestinationPath: target)
+        XCTAssertFalse(Processor.isStillEmpty(folder))
+        XCTAssertThrowsError(try Processor.removeEmptyFolder(folder))
+        XCTAssertTrue(fm.fileExists(atPath: target))
+    }
+
     func testStagingTargetOnHome() {
         let t = Processor.stagingTarget(for: "/Users/x/Movies/a.mov", date: Date(timeIntervalSince1970: 0), home: "/Users/x")
         XCTAssertEqual(t.root, "/Users/x/\(Processor.stagingPrefix)1970-01-01")

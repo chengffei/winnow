@@ -93,6 +93,9 @@ struct ProcessSheet: View {
             } else {
                 CheckLine(ok: nil, text: L("%@ items changed or are gone since the scan and will be skipped", Fmt.number(report.changed.count)))
             }
+            if !report.unconfirmed.isEmpty {
+                CheckLine(ok: nil, text: L("%@ items could not be confirmed as copies of a kept file and will be skipped", Fmt.number(report.unconfirmed.count)))
+            }
             if !report.unsafeGroups.isEmpty {
                 CheckLine(ok: nil, text: L("In %@ groups the kept copy is gone or changed; those groups are left alone", Fmt.number(report.unsafeGroups.count)))
             }
@@ -116,7 +119,7 @@ struct ProcessSheet: View {
                 .buttonStyle(.glass)
                 .keyboardShortcut(.cancelAction)
                 .disabled(running)
-            Button(buttonTitle(items.count)) { run(items) }
+            Button(buttonTitle(items.count)) { run(items, kept: report.kept) }
                 .buttonStyle(.glassProminent)
                 .tint(action == .delete ? .red : .accentColor)
                 .keyboardShortcut(.defaultAction)
@@ -134,12 +137,12 @@ struct ProcessSheet: View {
         }
     }
 
-    private func run(_ items: [PlanItem]) {
+    private func run(_ items: [PlanItem], kept: [Int: [PlanItem]]) {
         running = true
         let act = action
         Task {
             let outcome = await Task.detached {
-                Processor.execute(act, items: items) { n in
+                Processor.execute(act, items: items, kept: kept) { n in
                     if n % 25 == 0 || n == items.count {
                         Task { @MainActor in doneCount = n }
                     }

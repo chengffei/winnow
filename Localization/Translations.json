@@ -116,6 +116,15 @@
   "zh-Hans": "%@ 项在扫描后有变化或已不在，将跳过",
   "zh-Hant": "%@ 項在掃描後有變化或已不在，將略過"
  },
+ "%@ items could not be confirmed as copies of a kept file and will be skipped": {
+  "de": "%@ Objekte ließen sich nicht als Kopie einer behaltenen Datei bestätigen und werden übersprungen",
+  "es": "%@ elementos no se pudieron confirmar como copias de un archivo conservado y se omitirán",
+  "fr": "%@ éléments n’ont pas pu être confirmés comme copies d’un fichier gardé et seront ignorés",
+  "ja": "%@ 項目は残すファイルのコピーと確認できないため、スキップします",
+  "ko": "%@개 항목은 남길 파일의 사본인지 확인할 수 없어 건너뜁니다",
+  "zh-Hans": "%@ 项无法确认是保留那份的副本，将跳过",
+  "zh-Hant": "%@ 項無法確認是保留那份的副本，將略過"
+ },
  "%@ items failed:": {
   "de": "%@ Objekte fehlgeschlagen:",
   "es": "%@ elementos fallaron:",
@@ -673,6 +682,15 @@
   "ko": "되돌릴 수 없습니다. 확인하려면 '%@'를 입력하세요.",
   "zh-Hans": "无法恢复。需要输入「%@」确认。",
   "zh-Hant": "無法復原。需要輸入「%@」確認。"
+ },
+ "Changed since the scan": {
+  "de": "Seit dem Scan geändert",
+  "es": "Cambió desde el análisis",
+  "fr": "Modifié depuis l’analyse",
+  "ja": "スキャン後に変更されました",
+  "ko": "스캔 후 바뀌었습니다",
+  "zh-Hans": "扫描后有变化",
+  "zh-Hant": "掃描後有變化"
  },
  "Check": {
   "de": "Markieren",
@@ -2725,6 +2743,24 @@
   "ko": "폴더를 읽을 수 없습니다",
   "zh-Hans": "无法读取该文件夹",
   "zh-Hant": "無法讀取該資料夾"
+ },
+ "The folder is no longer empty": {
+  "de": "Der Ordner ist nicht mehr leer",
+  "es": "La carpeta ya no está vacía",
+  "fr": "Le dossier n’est plus vide",
+  "ja": "フォルダは空ではなくなりました",
+  "ko": "폴더가 더 이상 비어 있지 않습니다",
+  "zh-Hans": "文件夹已不是空的",
+  "zh-Hant": "資料夾已不是空的"
+ },
+ "The kept copy is gone or changed": {
+  "de": "Die behaltene Kopie fehlt oder hat sich geändert",
+  "es": "La copia conservada ya no está o cambió",
+  "fr": "La copie gardée a disparu ou changé",
+  "ja": "残すコピーが消えたか変更されました",
+  "ko": "남길 사본이 없어졌거나 바뀌었습니다",
+  "zh-Hans": "要保留的那份已不在或变了",
+  "zh-Hant": "要保留的那份已不在或變了"
  },
  "The new language applies after Winnow restarts.": {
   "de": "Die neue Sprache gilt nach einem Neustart von Winnow.",

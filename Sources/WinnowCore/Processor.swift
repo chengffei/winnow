@@ -22,8 +22,13 @@ public struct SafetyReport {
     public var changed: [String] = []
     /// Groups whose kept copies are gone or changed; nothing in them is touched.
     public var unsafeGroups: [Int] = []
+    /// Marked items that could not be confirmed as a copy of a kept file: the sampled content
+    /// differs, or the kept "copy" is the very same file reached by another path. They are skipped.
+    public var unconfirmed: [String] = []
     /// Items that pass every check.
     public var items: [PlanItem] = []
+    /// The kept copies of each group in `items`, looked at again right before each item is processed.
+    public var kept: [Int: [PlanItem]] = [:]
 
     public var blocking: Bool { !everyGroupKeepsOne || !noReferenceMarked }
 
@@ -68,16 +73,28 @@ public enum Processor {
             let kept = g.files.filter { $0.mark == .keep }
             if kept.isEmpty { report.everyGroupKeepsOne = false; continue }
             // At least one kept copy must still be there, unchanged.
-            guard kept.contains(where: { unchanged($0.path, size: $0.size, modified: $0.modified) }) else {
+            let keepers = kept.filter { unchanged($0.path, size: $0.size, modified: $0.modified) }
+            guard !keepers.isEmpty else {
                 report.unsafeGroups.append(g.id)
                 continue
             }
+            // Size and name alone do not make two files copies, so their content is sampled here.
+            let sample = record.config.method == .sizeName
+            var passed = false
             for f in marked where !f.isReference {
-                if unchanged(f.path, size: f.size, modified: f.modified) {
-                    report.items.append(PlanItem(path: f.path, size: f.size, modified: f.modified, groupID: g.id))
-                } else {
+                guard unchanged(f.path, size: f.size, modified: f.modified) else {
                     report.changed.append(f.path)
+                    continue
                 }
+                guard keepers.contains(where: { isSeparateCopy(f.path, of: $0.path, size: f.size, sample: sample) }) else {
+                    report.unconfirmed.append(f.path)
+                    continue
+                }
+                report.items.append(PlanItem(path: f.path, size: f.size, modified: f.modified, groupID: g.id))
+                passed = true
+            }
+            if passed {
+                report.kept[g.id] = keepers.map { PlanItem(path: $0.path, size: $0.size, modified: $0.modified, groupID: g.id) }
             }
         }
         for folder in record.emptyFolders where folder.mark == .delete {
@@ -99,18 +116,78 @@ public enum Processor {
         return s == size && Int64(m.timeIntervalSince1970) == modified
     }
 
-    /// Empty means no files below it other than Finder's .DS_Store.
-    static func isStillEmpty(_ path: String) -> Bool {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: path, isDirectory: &isDir), isDir.boolValue,
-              let walker = FileManager.default.enumerator(atPath: path) else { return false }
-        for case let rel as String in walker {
-            if (rel as NSString).lastPathComponent == ".DS_Store" { continue }
-            var sub: ObjCBool = false
-            FileManager.default.fileExists(atPath: path + "/" + rel, isDirectory: &sub)
-            if !sub.boolValue { return false }
+    /// Whether `path` is a second file holding what `kept` holds. The same file reached by two
+    /// paths (a hard link, or `/Users` and `/System/Volumes/Data/Users`) is not a copy: removing
+    /// one path removes the only file. With `sample`, the first, middle and last megabyte must match.
+    static func isSeparateCopy(_ path: String, of kept: String, size: UInt64, sample: Bool) -> Bool {
+        guard path != kept, let a = identity(path), let b = identity(kept), a != b else { return false }
+        return !sample || sameSample(path, kept, size: size)
+    }
+
+    private struct FileIdentity: Equatable { let volume: UInt64, file: UInt64 }
+
+    private static func identity(_ path: String) -> FileIdentity? {
+        guard let attrs = try? FileManager.default.attributesOfItem(atPath: path),
+              let volume = (attrs[.systemNumber] as? NSNumber)?.uint64Value,
+              let file = (attrs[.systemFileNumber] as? NSNumber)?.uint64Value else { return nil }
+        return FileIdentity(volume: volume, file: file)
+    }
+
+    /// Compares up to three megabytes of two files of the same size. Not proof that they are
+    /// equal, but two different photos or disk images of one size differ within the first megabyte.
+    static func sameSample(_ a: String, _ b: String, size: UInt64) -> Bool {
+        guard let fa = FileHandle(forReadingAtPath: a), let fb = FileHandle(forReadingAtPath: b) else { return false }
+        defer { try? fa.close(); try? fb.close() }
+        let window: UInt64 = 1 << 20
+        var offsets: [UInt64] = [0]
+        if size > window { offsets.append(size - window) }
+        if size > 3 * window { offsets.append(size / 2) }
+        for offset in offsets {
+            guard (try? fa.seek(toOffset: offset)) != nil, (try? fb.seek(toOffset: offset)) != nil,
+                  let da = try? fa.read(upToCount: Int(window)), let db = try? fb.read(upToCount: Int(window)),
+                  da == db else { return false }
         }
         return true
+    }
+
+    /// Empty means nothing below it but folders and Finder's .DS_Store. A symbolic link counts as
+    /// content, whatever it points at.
+    static func isStillEmpty(_ path: String) -> Bool {
+        let fm = FileManager.default
+        guard (try? fm.attributesOfItem(atPath: path))?[.type] as? FileAttributeType == .typeDirectory,
+              let walker = fm.enumerator(atPath: path) else { return false }
+        for case let rel as String in walker {
+            let type = (try? fm.attributesOfItem(atPath: path + "/" + rel))?[.type] as? FileAttributeType
+            if type == .typeDirectory { continue }
+            if type == .typeRegular, (rel as NSString).lastPathComponent == ".DS_Store" { continue }
+            return false
+        }
+        return true
+    }
+
+    /// Removes a folder that holds nothing but folders and .DS_Store. `rmdir` refuses a folder
+    /// with anything in it, so a file that appeared after the check is never deleted along with it.
+    static func removeEmptyFolder(_ path: String) throws {
+        let fm = FileManager.default
+        for name in try fm.contentsOfDirectory(atPath: path) {
+            let child = path + "/" + name
+            let type = try fm.attributesOfItem(atPath: child)[.type] as? FileAttributeType
+            if type == .typeDirectory {
+                try removeEmptyFolder(child)
+            } else if type == .typeRegular, name == ".DS_Store" {
+                try fm.removeItem(atPath: child)
+            } else {
+                throw Refusal(L("The folder is no longer empty"))
+            }
+        }
+        guard rmdir(path) == 0 else { throw Refusal(String(cString: strerror(errno))) }
+    }
+
+    /// Why one item was left alone.
+    struct Refusal: LocalizedError {
+        let reason: String
+        init(_ reason: String) { self.reason = reason }
+        var errorDescription: String? { reason }
     }
 
     public static func isLocal(_ path: String) -> Bool {
@@ -146,13 +223,36 @@ public enum Processor {
         return f.string(from: date)
     }
 
-    public static func execute(_ action: ProcessAction, items: [PlanItem], date: Date = Date(),
-                               home: String = NSHomeDirectory(), progress: ((Int) -> Void)? = nil) -> ProcessOutcome {
+    /// Looks at every item again right before touching it: the sheet may have been open for a
+    /// while, and thousands of items on a network drive take minutes. `kept` is `SafetyReport.kept`;
+    /// a group missing from it is processed without looking at its kept copies.
+    public static func execute(_ action: ProcessAction, items: [PlanItem], kept: [Int: [PlanItem]] = [:],
+                               date: Date = Date(), home: String = NSHomeDirectory(),
+                               progress: ((Int) -> Void)? = nil) -> ProcessOutcome {
         let fm = FileManager.default
         var outcome = ProcessOutcome()
         var roots = Set<String>()
+        var goneFolders: [String] = []
         for (n, item) in items.enumerated() {
             do {
+                if let group = item.groupID {
+                    guard let modified = item.modified, unchanged(item.path, size: item.size, modified: modified) else {
+                        throw Refusal(L("Changed since the scan"))
+                    }
+                    if let keepers = kept[group] {
+                        guard keepers.contains(where: {
+                            unchanged($0.path, size: $0.size, modified: $0.modified ?? -1)
+                                && isSeparateCopy(item.path, of: $0.path, size: item.size, sample: false)
+                        }) else { throw Refusal(L("The kept copy is gone or changed")) }
+                    }
+                } else if !fm.fileExists(atPath: item.path), goneFolders.contains(where: { Paths.contains($0, item.path) }) {
+                    // Went with an empty folder above it earlier in this run.
+                    outcome.done.append(item)
+                    progress?(n + 1)
+                    continue
+                } else {
+                    guard isStillEmpty(item.path) else { throw Refusal(L("The folder is no longer empty")) }
+                }
                 switch action {
                 case .stage:
                     let (root, target) = stagingTarget(for: item.path, date: date, home: home)
@@ -164,8 +264,9 @@ public enum Processor {
                 case .trash:
                     try fm.trashItem(at: URL(fileURLWithPath: item.path), resultingItemURL: nil)
                 case .delete:
-                    try fm.removeItem(atPath: item.path)
+                    if item.isFolder { try removeEmptyFolder(item.path) } else { try fm.removeItem(atPath: item.path) }
                 }
+                if item.isFolder { goneFolders.append(item.path) }
                 outcome.done.append(item)
             } catch {
                 outcome.failures.append((item.path, error.localizedDescription))
