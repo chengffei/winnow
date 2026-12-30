@@ -29,6 +29,9 @@ public struct SafetyReport {
     public var items: [PlanItem] = []
     /// The kept copies of each group in `items`, looked at again right before each item is processed.
     public var kept: [Int: [PlanItem]] = [:]
+    /// The scan may have used fingerprints from an earlier one, so a file changed without a new size or
+    /// date would still pass for a copy. Before deleting for good, contents are then compared in full.
+    public var comparesBeforeDeleting = false
 
     public var blocking: Bool { !everyGroupKeepsOne || !noReferenceMarked }
 
@@ -40,6 +43,8 @@ public struct ProcessOutcome {
     public var moves: [Move] = []
     public var failures: [(path: String, reason: String)] = []
     public var stagingRoots: [String] = []
+    /// Stopped by the user; items after that point were not looked at.
+    public var stopped = false
 }
 
 public enum Processor {
@@ -64,6 +69,7 @@ public enum Processor {
     /// Looks at the disk again. Slow on network volumes; call off the main thread.
     public static func check(_ record: ScanRecord) -> SafetyReport {
         var report = SafetyReport()
+        report.comparesBeforeDeleting = record.config.method == .hash && record.usedCache != false
         for g in record.groups {
             let marked = g.files.filter { $0.mark == .delete }
             guard !marked.isEmpty else { continue }
@@ -150,6 +156,24 @@ public enum Processor {
         return true
     }
 
+    /// Reads both files from start to end. A read that fails counts as different.
+    static func sameContent(_ a: String, _ b: String, isCancelled: () -> Bool = { false }) -> Bool {
+        guard let fa = FileHandle(forReadingAtPath: a), let fb = FileHandle(forReadingAtPath: b) else { return false }
+        defer { try? fa.close(); try? fb.close() }
+        while !isCancelled() {
+            // nil: go on; otherwise the answer.
+            let answer = autoreleasepool { () -> Bool? in
+                do {
+                    let da = try fa.read(upToCount: 4 << 20) ?? Data(), db = try fb.read(upToCount: 4 << 20) ?? Data()
+                    if da != db { return false }
+                    return da.isEmpty ? true : nil
+                } catch { return false }
+            }
+            if let answer { return answer }
+        }
+        return false
+    }
+
     /// Empty means nothing below it but folders and Finder's .DS_Store. A symbolic link counts as
     /// content, whatever it points at.
     static func isStillEmpty(_ path: String) -> Bool {
@@ -225,25 +249,39 @@ public enum Processor {
 
     /// Looks at every item again right before touching it: the sheet may have been open for a
     /// while, and thousands of items on a network drive take minutes. `kept` is `SafetyReport.kept`;
-    /// a group missing from it is processed without looking at its kept copies.
+    /// a group missing from it is processed without looking at its kept copies. With `comparing`,
+    /// files about to be deleted for good are first read in full and compared with a kept copy.
     public static func execute(_ action: ProcessAction, items: [PlanItem], kept: [Int: [PlanItem]] = [:],
-                               date: Date = Date(), home: String = NSHomeDirectory(),
+                               comparing: Bool = false, date: Date = Date(), home: String = NSHomeDirectory(),
+                               journal: UndoJournal? = nil, isCancelled: () -> Bool = { false },
                                progress: ((Int) -> Void)? = nil) -> ProcessOutcome {
         let fm = FileManager.default
         var outcome = ProcessOutcome()
         var roots = Set<String>()
         var goneFolders: [String] = []
         for (n, item) in items.enumerated() {
+            if isCancelled() { outcome.stopped = true; break }
             do {
                 if let group = item.groupID {
                     guard let modified = item.modified, unchanged(item.path, size: item.size, modified: modified) else {
                         throw Refusal(L("Changed since the scan"))
                     }
                     if let keepers = kept[group] {
-                        guard keepers.contains(where: {
-                            unchanged($0.path, size: $0.size, modified: $0.modified ?? -1)
-                                && isSeparateCopy(item.path, of: $0.path, size: item.size, sample: false)
-                        }) else { throw Refusal(L("The kept copy is gone or changed")) }
+                        func holds(_ k: PlanItem) -> Bool {
+                            unchanged(k.path, size: k.size, modified: k.modified ?? -1)
+                                && isSeparateCopy(item.path, of: k.path, size: item.size, sample: false)
+                        }
+                        let copies = keepers.filter(holds)
+                        guard !copies.isEmpty else { throw Refusal(L("The kept copy is gone or changed")) }
+                        if comparing, action == .delete {
+                            let same = copies.first { sameContent(item.path, $0.path, isCancelled: isCancelled) }
+                            if isCancelled() { outcome.stopped = true; break }
+                            guard let same else { throw Refusal(L("Its content is not the same as the kept copy’s")) }
+                            // Reading a large file takes a while, so look once more.
+                            guard holds(same), unchanged(item.path, size: item.size, modified: modified) else {
+                                throw Refusal(L("Changed since the scan"))
+                            }
+                        }
                     }
                 } else if !fm.fileExists(atPath: item.path), goneFolders.contains(where: { Paths.contains($0, item.path) }) {
                     // Went with an empty folder above it earlier in this run.
@@ -257,8 +295,14 @@ public enum Processor {
                 case .stage:
                     let (root, target) = stagingTarget(for: item.path, date: date, home: home)
                     let dest = freeName(target)
-                    try fm.createDirectory(atPath: (dest as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
-                    try fm.moveItem(atPath: item.path, toPath: dest)
+                    journal?.will(item.path, dest)
+                    do {
+                        try fm.createDirectory(atPath: (dest as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+                        try fm.moveItem(atPath: item.path, toPath: dest)
+                    } catch {
+                        journal?.undone(item.path, dest)
+                        throw error
+                    }
                     outcome.moves.append(Move(from: item.path, to: dest))
                     roots.insert(root)
                 case .trash:
@@ -283,6 +327,11 @@ public enum Processor {
         var restored: [Move] = []
         var failures: [(String, String)] = []
         for m in moves.reversed() {
+            if fm.fileExists(atPath: m.from), !fm.fileExists(atPath: m.to), Renamer.volumeIsMounted(m.to) {
+                // Back already: an earlier restore was cut short before the record was saved.
+                restored.append(m)
+                continue
+            }
             if fm.fileExists(atPath: m.from) {
                 failures.append((m.from, L("Something with the same name is already there")))
                 continue
@@ -307,6 +356,19 @@ public enum Processor {
         record.groups.removeAll { $0.files.count < 2 || !$0.files.contains(where: { !$0.isReference }) }
         record.emptyFolders.removeAll { done.contains($0.path) }
         record.moves += outcome.moves
+    }
+
+    /// Adds the moves of a run that never finished to its record, as `applyOutcome` would have.
+    static func applyJournal(_ lines: [UndoJournal.Line], to record: inout ScanRecord) {
+        var moves = lines.map { Move(from: $0.from, to: $0.to) }
+        let fm = FileManager.default
+        // Each move is noted before it is made, so the last one may not have happened.
+        if let last = moves.last, fm.fileExists(atPath: last.from), !fm.fileExists(atPath: last.to) { moves.removeLast() }
+        let known = Set(record.moves)
+        var outcome = ProcessOutcome()
+        outcome.moves = moves.filter { !known.contains($0) }
+        outcome.done = outcome.moves.map { PlanItem(path: $0.from, size: 0) }
+        applyOutcome(outcome, to: &record)
     }
 
     static func freeName(_ path: String) -> String {

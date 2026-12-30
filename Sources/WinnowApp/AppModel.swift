@@ -31,7 +31,10 @@ struct Job {
 @Observable
 @MainActor
 final class AppModel {
-    var records: [ScanRecord]
+    /// Every scan in short, newest first. Full results are read when a scan is opened.
+    private(set) var records: [ScanSummary]
+    /// Full results held in memory: the scan last opened, any that are not on disk, and any about to be saved.
+    private var loaded: [UUID: ScanRecord] = [:]
     var route: Route? = .newScan
     var draft: ScanConfig {
         didSet { saveDraft() }
@@ -56,6 +59,8 @@ final class AppModel {
     /// Snapshot mode passes demo records and must not touch the user's saved settings.
     @ObservationIgnored private let persists: Bool
     @ObservationIgnored private var runner: ScanRunner?
+    /// Scans deleted in this session, in case their summary is still being made.
+    @ObservationIgnored private var removed: Set<UUID> = []
     @ObservationIgnored private var saveTasks: [UUID: Task<Void, Never>] = [:]
     /// Results of scans run while history was off. They live until Winnow quits, unless history is turned back on.
     private(set) var unsaved: Set<UUID> = []
@@ -64,7 +69,9 @@ final class AppModel {
 
     init(records: [ScanRecord]? = nil, draft: ScanConfig? = nil) {
         self.persists = records == nil
-        self.records = records ?? Store.loadAll()
+        let stored = records == nil ? Store.loadSummaries() : (ready: [], rest: [])
+        self.records = records?.map(ScanSummary.init) ?? stored.ready
+        self.loaded = Dictionary(uniqueKeysWithValues: (records ?? []).map { ($0.id, $0) })
         self.favorites = records == nil ? Favorites.load() : []
         if let draft {
             self.draft = draft
@@ -80,6 +87,25 @@ final class AppModel {
         } else {
             self.options = ScanOptions()
         }
+        if !stored.rest.isEmpty { summarize(stored.rest) }
+    }
+
+    /// Scans saved by an older version have no summary yet. Reading them whole can take a while with many
+    /// large scans, so it is done in the background and they join the list one by one.
+    private func summarize(_ ids: [UUID]) {
+        Task {
+            for id in ids {
+                guard let summary = await Task.detached(operation: { Store.summarize(id) }).value,
+                      !removed.contains(id), !records.contains(where: { $0.id == id }) else { continue }
+                records.insert(summary, at: records.firstIndex { $0.date < summary.date } ?? records.count)
+            }
+        }
+    }
+
+    /// Replaces the scans shown; for snapshots and demo windows.
+    func show(_ demo: [ScanRecord]) {
+        records = demo.map(ScanSummary.init)
+        loaded = Dictionary(uniqueKeysWithValues: demo.map { ($0.id, $0) })
     }
 
     private func saveDraft() {
@@ -162,10 +188,11 @@ final class AppModel {
                 let record = try await runner.run(config, options: options) { progress in
                     Task { @MainActor in self.update(progress) }
                 }
-                records.insert(record, at: 0)
+                records.insert(ScanSummary(record), at: 0)
+                releaseLoaded()
+                loaded[record.id] = record
                 if self.options.keepHistory {
-                    let snapshot = record
-                    Task.detached { Store.save(snapshot) }
+                    Store.saveLater(record)
                 } else {
                     unsaved.insert(record.id)
                 }
@@ -221,27 +248,81 @@ final class AppModel {
     // MARK: Records
 
     func record(_ id: UUID) -> ScanRecord? {
+        loaded[id]
+    }
+
+    func summary(_ id: UUID) -> ScanSummary? {
         records.first { $0.id == id }
     }
 
-    func mutate(_ id: UUID, _ body: (inout ScanRecord) -> Void) {
-        guard let i = records.firstIndex(where: { $0.id == id }) else { return }
-        body(&records[i])
-        scheduleSave(records[i])
+    /// Reads a scan's results, then shows them.
+    func openResult(_ id: UUID, _ category: Category) {
+        guard loaded[id] == nil else { route = .result(id, category); return }
+        Task {
+            let record = await Task.detached { Store.load(id) }.value
+            // Another change may have brought it in meanwhile; that copy is the newer one.
+            if let record, loaded[id] == nil, summary(id) != nil {
+                releaseLoaded()
+                loaded[id] = record
+            }
+            route = .result(id, category)
+        }
     }
 
+    /// Lets go of results that are safely on disk.
+    private func releaseLoaded() {
+        guard persists else { return }
+        loaded = loaded.filter { unsaved.contains($0.key) || saveTasks[$0.key] != nil }
+    }
+
+    func mutate(_ id: UUID, _ body: (inout ScanRecord) -> Void) {
+        guard let record = change(id, body) else { return }
+        scheduleSave(record)
+    }
+
+    /// Records a finished cleanup and saves at once. The journal of its moves goes once the record is on disk.
+    func finishCleanup(_ id: UUID, _ outcome: ProcessOutcome, journal: UndoJournal?) {
+        guard let record = change(id, { Processor.applyOutcome(outcome, to: &$0) }) else {
+            journal?.close(keep: false)
+            return
+        }
+        guard stores(id) else { return }
+        saveTasks.removeValue(forKey: id)?.cancel()
+        Store.saveLater(record) { saved in journal?.close(keep: !saved) }
+    }
+
+    /// Results that were let go while something was still working on them are read back for the change.
+    private func change(_ id: UUID, _ body: (inout ScanRecord) -> Void) -> ScanRecord? {
+        guard let i = records.firstIndex(where: { $0.id == id }) else { return nil }
+        if loaded[id] == nil {
+            guard persists, let stored = Store.load(id) else { return nil }
+            loaded[id] = stored
+        }
+        body(&loaded[id]!)
+        let record = loaded[id]!
+        records[i] = ScanSummary(record)
+        return record
+    }
+
+    /// Whether this scan is kept on disk.
+    func stores(_ id: UUID) -> Bool { persists && !unsaved.contains(id) }
+
     private func scheduleSave(_ record: ScanRecord) {
-        guard persists, !unsaved.contains(record.id) else { return }
+        guard stores(record.id) else { return }
         saveTasks[record.id]?.cancel()
         saveTasks[record.id] = Task {
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
-            await Task.detached { Store.save(record) }.value
+            saveTasks[record.id] = nil
+            Store.saveLater(record)
         }
     }
 
     func deleteRecord(_ id: UUID) {
         records.removeAll { $0.id == id }
+        loaded[id] = nil
+        removed.insert(id)
+        saveTasks.removeValue(forKey: id)?.cancel()
         unsaved.remove(id)
         if persists { Store.delete(id) }
         if case .result(let rid, _) = route, rid == id { route = .history }
@@ -249,6 +330,9 @@ final class AppModel {
 
     func deleteAllRecords() {
         records.removeAll()
+        loaded.removeAll()
+        saveTasks.values.forEach { $0.cancel() }
+        saveTasks.removeAll()
         unsaved.removeAll()
         if persists { Store.deleteAll() }
         if case .result = route { route = .history }
@@ -261,9 +345,9 @@ final class AppModel {
     }
 
     private func saveUnsaved() {
-        let pending = records.filter { unsaved.contains($0.id) }
+        let pending = loaded.values.filter { unsaved.contains($0.id) }
         unsaved.removeAll()
-        Task.detached { for r in pending { Store.save(r) } }
+        for r in pending { Store.saveLater(r) }
     }
 }
 

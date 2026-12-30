@@ -31,11 +31,18 @@ public enum Renamer {
     public struct Move: Codable, Equatable, Sendable {
         public let from: String
         public let to: String
+
+        public init(from: String, to: String) {
+            self.from = from
+            self.to = to
+        }
     }
 
     public struct Outcome: Equatable, Sendable {
         public var done: [Move] = []
         public var failures: [String] = []
+        /// After an undo: the moves that could not be taken back, in their original order, to try again.
+        public var left: [Move] = []
     }
 
     /// The name with every `text` taken out, trimmed of spaces left at either end of the base name.
@@ -60,11 +67,12 @@ public enum Renamer {
 
     /// Files under `roots` whose names contain any of `texts`, with all of them taken out.
     /// Hidden files, package contents and NAS housekeeping folders are skipped.
-    public static func plan(roots: [String], texts: [String], subfolders: Bool = true) -> [Item] {
+    public static func plan(roots: [String], texts: [String], subfolders: Bool = true,
+                            unreadable: (@Sendable (String) -> Void)? = nil) -> [Item] {
         let texts = texts.filter { !$0.isEmpty }
         guard !texts.isEmpty else { return [] }
         let fm = FileManager.default
-        var paths = FastWalk.walk(roots) { dir, entries -> (found: [String], descend: [String]) in
+        var paths = FastWalk.walk(roots, unreadable: unreadable) { dir, entries -> (found: [String], descend: [String]) in
             (entries.filter { entry in !entry.isFolder && texts.contains { entry.name.contains($0) } }.map { dir + "/" + $0.name },
              subfolders ? entries.filter(\.isFolder).map { dir + "/" + $0.name } : [])
         }
@@ -91,7 +99,7 @@ public enum Renamer {
     }
 
     /// Renames the included items. Each one is checked again first; a file that is gone or a name now taken is skipped.
-    public static func apply(_ items: [Item]) -> Outcome {
+    public static func apply(_ items: [Item], journal: UndoJournal? = nil) -> Outcome {
         var outcome = Outcome()
         let fm = FileManager.default
         for item in items where item.include && item.problem == nil {
@@ -102,49 +110,51 @@ public enum Renamer {
             guard caseOnly || !fm.fileExists(atPath: item.newPath) else {
                 outcome.failures.append(item.path); continue
             }
+            journal?.will(item.path, item.newPath)
             do {
                 try fm.moveItem(atPath: item.path, toPath: item.newPath)
                 outcome.done.append(Move(from: item.path, to: item.newPath))
             } catch {
+                journal?.undone(item.path, item.newPath)
                 outcome.failures.append(item.path)
             }
         }
         return outcome
     }
 
-    /// Puts the old names back, newest first. Skips a file that moved on or whose old name is taken again.
-    public static func undo(_ moves: [Move]) -> Outcome {
+    /// Puts the old names back, newest first. Skips a file that moved on or whose old name is taken again;
+    /// those are in `left`. A move that is back already, because an undo was cut short, is neither done nor left.
+    public static func undo(_ moves: [Move], journal: UndoJournal? = nil) -> Outcome {
         var outcome = Outcome()
         let fm = FileManager.default
         for move in moves.reversed() {
-            guard fm.fileExists(atPath: move.to), !fm.fileExists(atPath: move.from) else {
-                outcome.failures.append(move.to); continue
+            let there = fm.fileExists(atPath: move.to), back = fm.fileExists(atPath: move.from)
+            if back, !there, volumeIsMounted(move.to) {
+                journal?.undone(move.from, move.to)
+                continue
             }
-            do {
-                try fm.moveItem(atPath: move.to, toPath: move.from)
+            if there, !back, (try? fm.moveItem(atPath: move.to, toPath: move.from)) != nil {
                 outcome.done.append(Move(from: move.to, to: move.from))
-            } catch {
+                journal?.undone(move.from, move.to)
+            } else {
                 outcome.failures.append(move.to)
+                outcome.left.append(move)
             }
         }
+        outcome.left.reverse()
         return outcome
+    }
+
+    /// False for a path on a drive that is not connected, where a missing file says nothing.
+    static func volumeIsMounted(_ path: String) -> Bool {
+        let parts = path.split(separator: "/")
+        guard parts.count > 1, parts[0] == "Volumes" else { return true }
+        return FileManager.default.fileExists(atPath: "/Volumes/" + parts[1])
     }
 
     // MARK: Last batch, kept on disk so Undo survives a restart
 
-    public static var logFile: URL {
-        Store.directory.deletingLastPathComponent().appendingPathComponent("last-rename.json")
-    }
-
-    public static func saveLast(_ moves: [Move]) {
-        let url = logFile
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if moves.isEmpty { try? FileManager.default.removeItem(at: url); return }
-        if let data = try? JSONEncoder().encode(moves) { try? data.write(to: url, options: .atomic) }
-    }
-
-    public static func loadLast() -> [Move] {
-        guard let data = try? Data(contentsOf: logFile) else { return [] }
-        return (try? JSONDecoder().decode([Move].self, from: data)) ?? []
+    public static func undoLog(in folder: URL = Store.supportFolder) -> UndoLog<[Move]> {
+        UndoLog(file: folder.appendingPathComponent("last-rename.json"))
     }
 }

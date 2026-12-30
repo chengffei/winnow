@@ -48,6 +48,8 @@ public enum Unnester {
 
     /// Tests turn this off to act like a drive without a Trash, as most network drives are.
     nonisolated(unsafe) static var usesTrash = true
+    /// Tests use this to make the drive refuse a rollback.
+    nonisolated(unsafe) static var beforeRollback: (() -> Void)?
 
     public struct Batch: Codable, Equatable, Sendable {
         public var moves: [Renamer.Move] = []
@@ -60,8 +62,13 @@ public enum Unnester {
         public var aside: [Renamer.Move]?
         /// Every move on disk in the order it happened; Undo replays it backwards. Absent in older records.
         public var log: [Renamer.Move]?
+        /// Items of a skipped folder that could not be put back either: where they were and where they
+        /// are now, possibly under a temporary name. Undo tries again. Absent in older records.
+        public var stranded: [Renamer.Move]?
 
-        public var isEmpty: Bool { moves.isEmpty && trashed.isEmpty }
+        public var isEmpty: Bool { undoable == 0 && trashed.isEmpty && (aside ?? []).isEmpty && (log ?? []).isEmpty }
+        /// How many items Undo would put back, not counting small extras.
+        public var undoable: Int { moves.count + (stranded?.count ?? 0) }
 
         public init() {}
     }
@@ -75,9 +82,9 @@ public enum Unnester {
     /// Folders under `roots` (the roots themselves excluded) whose only visible entry is a folder,
     /// or that hold nothing but files, `maxFiles` at most.
     /// In a chain A/B/C only A is listed: moving B out brings C along.
-    public static func plan(roots: [String], maxFiles: Int = 0) -> [Item] {
+    public static func plan(roots: [String], maxFiles: Int = 0, unreadable: (@Sendable (String) -> Void)? = nil) -> [Item] {
         let rootSet = Set(roots)
-        let found = FastWalk.walk(roots, list: FastWalk.details) { dir, entries -> (found: [Item], descend: [String]) in
+        let found = FastWalk.walk(roots, list: FastWalk.details, unreadable: unreadable) { dir, entries -> (found: [Item], descend: [String]) in
             if !rootSet.contains(dir) {
                 if entries.count == 1, entries[0].isFolder {
                     return ([Item(outer: dir, inner: dir + "/" + entries[0].name)], [])
@@ -155,11 +162,13 @@ public enum Unnester {
     /// Folders that changed since the preview, or whose names are taken in the destination, are skipped whole.
     /// With `setAside` each folder's small extras go to a dated staging folder at the top of their drive.
     public static func apply(_ items: [Item], to destination: String? = nil, trashEmptied: Bool, rename: Bool = false,
-                             setAside: Bool = false, date: Date = Date(), home: String = NSHomeDirectory()) -> Batch {
+                             setAside: Bool = false, date: Date = Date(), home: String = NSHomeDirectory(),
+                             journal: UndoJournal? = nil) -> Batch {
         var batch = Batch()
         var aside: [Renamer.Move] = []
         var log: [Renamer.Move] = []
         var reasons: [Reason] = []
+        var stranded: [Renamer.Move] = []
         let fm = FileManager.default
         for item in items where item.include {
             func skip(_ reason: Reason) {
@@ -185,25 +194,39 @@ public enum Unnester {
             var gone: String?
             // A network drive can refuse a move for a moment while something still has the file open.
             func step(_ from: String, _ to: String) -> Bool {
+                journal?.will(from, to)
                 if (try? fm.moveItem(atPath: from, toPath: to)) == nil {
                     usleep(400_000)
-                    guard (try? fm.moveItem(atPath: from, toPath: to)) != nil else { return false }
+                    guard (try? fm.moveItem(atPath: from, toPath: to)) != nil else {
+                        journal?.undone(from, to)
+                        return false
+                    }
                 }
                 steps.append(Renamer.Move(from: from, to: to))
                 return true
             }
             func removeOuter() -> Bool {
+                // Where it lands in the Trash is known only afterwards; until then the journal says it was
+                // deleted, which Undo answers by making it again.
+                journal?.will(item.outer, "", folder: true)
                 var result: NSURL?
                 if usesTrash, (try? fm.trashItem(at: URL(fileURLWithPath: item.outer), resultingItemURL: &result)) != nil, let result {
                     gone = (result as URL).path
+                    journal?.moved(item.outer, notTo: "", but: (result as URL).path, folder: true)
                     steps.append(Renamer.Move(from: item.outer, to: (result as URL).path))
                     return true
                 }
                 // No Trash here. A folder holding nothing but Finder's own leftovers is deleted; Undo makes it again.
                 guard let left = try? fm.contentsOfDirectory(atPath: item.outer),
-                      left.allSatisfy({ $0 == ".DS_Store" || $0.hasPrefix("._") }) else { return false }
+                      left.allSatisfy({ $0 == ".DS_Store" || $0.hasPrefix("._") }) else {
+                    journal?.undone(item.outer, "")
+                    return false
+                }
                 for name in left { try? fm.removeItem(atPath: item.outer + "/" + name) }
-                guard rmdir(item.outer) == 0 else { return false }
+                guard rmdir(item.outer) == 0 else {
+                    journal?.undone(item.outer, "")
+                    return false
+                }
                 gone = ""
                 steps.append(Renamer.Move(from: item.outer, to: ""))
                 return true
@@ -228,7 +251,12 @@ public enum Unnester {
                 _ = removeOuter()
             }
             guard ok else {
-                _ = revert(steps)
+                // What the drive will not take back stays in the record, so it is never lost track of.
+                beforeRollback?()
+                let left = revert(steps, journal: journal)
+                log += left
+                stranded += left.filter { item.inners.contains($0.from) }
+                batch.trashed += left.filter { $0.from == item.outer }
                 skip(.refused); continue
             }
             batch.moves += zip(moved.map(\.from), targets).map { Renamer.Move(from: $0, to: $1) }
@@ -239,59 +267,113 @@ public enum Unnester {
         batch.log = log
         batch.aside = aside
         batch.reasons = reasons
+        batch.stranded = stranded
         return batch
     }
 
-    /// Takes steps back, last first. A step with nowhere to come back from is a deleted empty folder, made again.
-    static func revert(_ steps: [Renamer.Move]) -> [String] {
-        var failures: [String] = []
+    /// Takes steps back, last first, and returns those that could not be, in their original order.
+    /// A step with nowhere to come back from is a deleted empty folder, made again.
+    /// A step that shares a path with a later one still in place waits for it: the folder a file came
+    /// from has to return first, and a folder's own place may still be taken by what was inside.
+    static func revert(_ steps: [Renamer.Move], journal: UndoJournal? = nil) -> [Renamer.Move] {
+        var left: [Renamer.Move] = []
+        var stuck = Set<String>(), above = Set<String>()
+        func paths(_ step: Renamer.Move) -> [String] { [step.from, step.to].filter { !$0.isEmpty }.map { $0.lowercased() } }
+        func parents(_ path: String) -> [String] {
+            var out: [String] = []
+            var at = path
+            while at.count > 1 {
+                at = (at as NSString).deletingLastPathComponent
+                out.append(at)
+            }
+            return out
+        }
         for step in steps.reversed() {
-            if step.to.isEmpty {
-                if (try? FileManager.default.createDirectory(atPath: step.from, withIntermediateDirectories: false)) == nil {
-                    failures.append(step.from)
-                }
+            let own = paths(step)
+            let waits = own.contains { stuck.contains($0) || above.contains($0) || parents($0).contains(where: stuck.contains) }
+            if !waits, putBack(step) {
+                journal?.undone(step.from, step.to)
             } else {
-                failures += Renamer.undo([step]).failures
+                left.append(step)
+                stuck.formUnion(own)
+                for path in own { above.formUnion(parents(path)) }
             }
         }
-        return failures
+        return left.reversed()
+    }
+
+    private static func putBack(_ step: Renamer.Move) -> Bool {
+        let fm = FileManager.default
+        if step.to.isEmpty {
+            var isFolder: ObjCBool = false
+            if fm.fileExists(atPath: step.from, isDirectory: &isFolder) { return isFolder.boolValue }
+            return (try? fm.createDirectory(atPath: step.from, withIntermediateDirectories: false)) != nil
+        }
+        if Renamer.undo([step]).left.isEmpty { return true }
+        // The same short wait as when moving: a network drive can refuse for a moment.
+        guard fm.fileExists(atPath: step.to), !fm.fileExists(atPath: step.from) else { return false }
+        usleep(400_000)
+        return Renamer.undo([step]).left.isEmpty
+    }
+
+    public struct Undone: Equatable, Sendable {
+        public var done: [Renamer.Move] = []
+        public var failures: [String] = []
+        /// What is still to be put back; empty when everything is.
+        public var left = Batch()
     }
 
     /// Replays the batch backwards: outer folders come back and their contents go home.
-    public static func undo(_ batch: Batch) -> Renamer.Outcome {
-        var outcome = Renamer.Outcome()
-        if let log = batch.log {
-            outcome.failures = revert(log)
-            outcome.done = batch.moves
-                .filter { FileManager.default.fileExists(atPath: $0.from) }
-                .map { Renamer.Move(from: $0.to, to: $0.from) }
-            return outcome
-        }
-        for t in batch.trashed.reversed() {
-            let back = Renamer.undo([t])
-            outcome.failures += back.failures
-        }
-        let back = Renamer.undo(batch.moves)
-        outcome.done = back.done
-        outcome.failures += back.failures
+    public static func undo(_ batch: Batch, journal: UndoJournal? = nil) -> Undone {
+        var outcome = Undone()
+        let steps = revert(allSteps(batch), journal: journal)
+        // An item is home once its first step, the one that took it from its place, has been taken back.
+        let out = Set(steps.map(\.from))
+        func still(_ moves: [Renamer.Move]) -> [Renamer.Move] { moves.filter { out.contains($0.from) } }
+        outcome.done = (batch.moves + (batch.stranded ?? [])).filter { !out.contains($0.from) }
+            .map { Renamer.Move(from: $0.to, to: $0.from) }
+        guard !steps.isEmpty else { return outcome }
+        outcome.left.log = steps
+        outcome.left.moves = still(batch.moves)
+        outcome.left.trashed = still(batch.trashed)
+        outcome.left.aside = still(batch.aside ?? [])
+        outcome.left.stranded = still(batch.stranded ?? [])
+        let contents = outcome.left.moves + (outcome.left.aside ?? []) + (outcome.left.stranded ?? [])
+        outcome.failures = contents.isEmpty ? outcome.left.trashed.map(\.from) : contents.map(\.to)
         return outcome
     }
 
+    /// Records from before `log` existed had their emptied folders trashed after all the moves.
+    private static func allSteps(_ batch: Batch) -> [Renamer.Move] { batch.log ?? batch.moves + batch.trashed }
+
     // MARK: Last batch on disk
 
-    public static var logFile: URL {
-        Store.directory.deletingLastPathComponent().appendingPathComponent("last-unnest.json")
+    public static func undoLog(in folder: URL = Store.supportFolder) -> UndoLog<Batch> {
+        UndoLog(file: folder.appendingPathComponent("last-unnest.json"))
     }
 
-    public static func saveLast(_ batch: Batch) {
-        let url = logFile
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if batch.isEmpty { try? FileManager.default.removeItem(at: url); return }
-        if let data = try? JSONEncoder().encode(batch) { try? data.write(to: url, options: .atomic) }
+    static func lines(_ batch: Batch) -> [UndoJournal.Line] {
+        let folders = Set(batch.trashed.map(\.from))
+        return allSteps(batch).map { UndoJournal.Line(from: $0.from, to: $0.to, folder: folders.contains($0.from) ? true : nil) }
     }
 
-    public static func loadLast() -> Batch {
-        guard let data = try? Data(contentsOf: logFile) else { return Batch() }
-        return (try? JSONDecoder().decode(Batch.self, from: data)) ?? Batch()
+    /// The batch a journal stands for. Extras set aside count as ordinary moves in it.
+    static func recover(_ lines: [UndoJournal.Line]) -> Batch {
+        var batch = Batch()
+        batch.log = lines.map { Renamer.Move(from: $0.from, to: $0.to) }
+        var at: [String: Int] = [:]
+        for line in lines {
+            if line.folder == true {
+                batch.trashed.append(Renamer.Move(from: line.from, to: line.to))
+            } else if let i = at.removeValue(forKey: line.from) {
+                // The second half of a move by way of a temporary name.
+                batch.moves[i] = Renamer.Move(from: batch.moves[i].from, to: line.to)
+                at[line.to] = i
+            } else {
+                at[line.to] = batch.moves.count
+                batch.moves.append(Renamer.Move(from: line.from, to: line.to))
+            }
+        }
+        return batch
     }
 }

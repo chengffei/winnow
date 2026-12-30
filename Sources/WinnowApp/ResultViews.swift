@@ -505,6 +505,7 @@ struct SkippedView: View {
 
     var body: some View {
         let items = model.record(id)?.skipped ?? []
+        let total = model.record(id)?.skippedTotal ?? items.count
         VStack(alignment: .leading, spacing: 12) {
             Text(L("These locations could not be read and were skipped, so duplicates inside them are missing from the results."))
                 .foregroundStyle(.secondary)
@@ -514,6 +515,10 @@ struct SkippedView: View {
                 }
                 .buttonStyle(.glass)
                 Text(L("Allow Winnow there, then scan again. Permissions on a network drive are set on the NAS."))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if total > items.count {
+                Text(L("The first %ld of %ld are listed.", items.count, total))
                     .font(.caption).foregroundStyle(.secondary)
             }
             List(Array(items.enumerated()), id: \.offset) { _, item in

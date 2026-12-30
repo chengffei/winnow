@@ -19,6 +19,8 @@ struct SearchView: View {
     @State private var moving: (done: Int, total: Int)?
     @State private var lastBatch: [Renamer.Move]
     @State private var message: String?
+    /// Folders that could not be read.
+    @State private var unreadable = 0
 
     /// Snapshot mode passes its own files and must not read folders or saved state.
     private let demo: Bool
@@ -35,7 +37,7 @@ struct SearchView: View {
         _matches = State(initialValue: files.map { FileSearch.filter($0, FileSearch.Query(text: text, kinds: kinds)) } ?? [])
         let saved = files == nil ? UserDefaults.standard.string(forKey: "searchDestination") : nil
         _destination = State(initialValue: favorite?.destination ?? destination ?? saved)
-        _lastBatch = State(initialValue: files == nil ? FileSearch.loadLast() : [])
+        _lastBatch = State(initialValue: files == nil ? FileSearch.undoLog().load() : [])
     }
 
     private var query: FileSearch.Query { FileSearch.Query(text: text, kinds: kinds) }
@@ -64,6 +66,7 @@ struct SearchView: View {
             }
             if !lastBatch.isEmpty {
                 Button(L("Undo Last Move (%ld)", lastBatch.count), action: undo)
+                    .disabled(moving != nil)
             }
             Button(destination.map { L("To: %@", Paths.displayName($0)) } ?? L("Choose Destination…")) { _ = chooseDestination() }
                 .help(destination ?? "")
@@ -181,11 +184,12 @@ struct SearchView: View {
 
     private var footerText: String {
         if let moving { return L("Moving %ld of %ld…", moving.done, moving.total) }
-        guard index != nil, !query.isEmpty, !matches.isEmpty else { return L("Files are moved, not copied. Undo puts them back.") }
+        let missed = index != nil && unreadable > 0 ? " " + L("%ld folders could not be read.", unreadable) : ""
+        guard index != nil, !query.isEmpty, !matches.isEmpty else { return L("Files are moved, not copied. Undo puts them back.") + missed }
         if matches.count > Self.shownLimit {
-            return L("%ld files match, the first %ld are listed; %ld ticked.", matches.count, Self.shownLimit, ticked.count)
+            return L("%ld files match, the first %ld are listed; %ld ticked.", matches.count, Self.shownLimit, ticked.count) + missed
         }
-        return L("%ld files match; %ld ticked.", matches.count, ticked.count)
+        return L("%ld files match; %ld ticked.", matches.count, ticked.count) + missed
     }
 
     // MARK: Reading and filtering
@@ -197,8 +201,10 @@ struct SearchView: View {
         message = nil
         guard !folders.isEmpty else { return }
         let roots = folders, deep = subfolders
-        let found = await Task.detached { FileSearch.index(roots: roots, subfolders: deep) }.value
+        let missed = Tally()
+        let found = await Task.detached { FileSearch.index(roots: roots, subfolders: deep, unreadable: { _ in missed.add() }) }.value
         guard !Task.isCancelled else { return }
+        unreadable = missed.count
         index = found
         refilter()
     }
@@ -259,18 +265,19 @@ struct SearchView: View {
         moving = (0, paths.count)
         Task {
             var done: [Renamer.Move] = [], failed = 0
+            let log = FileSearch.undoLog(), journal = log.begin()
             // In small batches, so the count in the footer moves along on a slow drive.
             for start in stride(from: 0, to: paths.count, by: 20) {
                 let part = Array(paths[start..<min(start + 20, paths.count)])
                 let outcome = await Task.detached {
-                    destination.map { FileSearch.move(part, to: $0) } ?? FileSearch.setAside(part)
+                    destination.map { FileSearch.move(part, to: $0, journal: journal) } ?? FileSearch.setAside(part, journal: journal)
                 }.value
                 done += outcome.done
                 failed += outcome.failures.count
                 moving = (min(start + 20, paths.count), paths.count)
             }
-            lastBatch = done
-            FileSearch.saveLast(done)
+            if !done.isEmpty { lastBatch = done }
+            log.finish(journal, done)
             let gone = Set(done.map(\.from))
             matches.removeAll { gone.contains($0.path) }
             index?.removeAll { gone.contains($0.path) }
@@ -287,9 +294,13 @@ struct SearchView: View {
         let batch = lastBatch
         moving = (0, batch.count)
         Task {
-            let outcome = await Task.detached { Renamer.undo(batch) }.value
-            lastBatch = []
-            FileSearch.saveLast([])
+            let outcome = await Task.detached {
+                let log = FileSearch.undoLog(), journal = log.beginUndo(batch)
+                let outcome = Renamer.undo(batch, journal: journal)
+                log.finishUndo(journal, of: batch, left: outcome.left)
+                return outcome
+            }.value
+            lastBatch = outcome.left
             moving = nil
             await read()
             message = outcome.failures.isEmpty

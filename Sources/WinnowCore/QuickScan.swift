@@ -15,11 +15,15 @@ public enum QuickScan {
         let lock = NSLock()
         var count = 0
         var unreadable: [String] = []
+        var otherDisks: [String] = []
     }
 
     /// Groups of files with the same size and the same name. Hidden files are not looked at, and neither are
     /// packages such as apps and photo libraries: a package lists as one item of no size, below any minimum.
+    /// Other volumes mounted below a location are not gone into: from / that would reach every file a second
+    /// time through /System/Volumes/Data. A volume that is itself a location is scanned as usual.
     public static func duplicates(_ config: ScanConfig, options: ScanOptions = ScanOptions(),
+                                  mounts: Set<String> = DiskUsage.mountPoints(),
                                   isCancelled: @escaping @Sendable () -> Bool = { false },
                                   onProgress: @escaping @Sendable (Int) -> Void = { _ in }) -> (groups: [DupGroup], skipped: [SkippedItem]) {
         let patterns = ScanRunner.excludedItems + options.skipPatterns
@@ -31,6 +35,7 @@ public enum QuickScan {
         let roots = config.locations.map(\.path).filter { root in
             !barred.contains { Paths.contains($0, root) } && !excluded(root, isFolder: true, patterns: patterns)
         }
+        let mounts = mounts.subtracting(config.locations.map { $0.path.count > 1 && $0.path.hasSuffix("/") ? String($0.path.dropLast()) : $0.path })
         let files = FastWalk.walk(roots, list: FastWalk.details, unreadable: { dir in
             tally.lock.withLock { tally.unreadable.append(dir) }
         }) { dir, entries -> (found: [FileEntry], descend: [String]) in
@@ -38,8 +43,13 @@ public enum QuickScan {
             var found: [FileEntry] = []
             var descend: [String] = []
             for entry in entries {
-                let path = dir + "/" + entry.name
+                let path = dir == "/" ? "/" + entry.name : dir + "/" + entry.name
                 if entry.isFolder {
+                    if mounts.contains(path) {
+                        // The system's own hidden volumes are not worth a mention; the user's disks are.
+                        if path.hasPrefix("/Volumes/") { tally.lock.withLock { tally.otherDisks.append(path) } }
+                        continue
+                    }
                     if !barred.contains(where: { Paths.contains($0, path) }), !excluded(path, isFolder: true, patterns: patterns) {
                         descend.append(path)
                     }
@@ -66,6 +76,7 @@ public enum QuickScan {
             .map { $0.sorted { $0.path < $1.path } }
             .sorted { ($0[0].size, $1[0].path) > ($1[0].size, $0[0].path) }
             .enumerated().map { DupGroup(id: $0.offset, size: $0.element[0].size, files: $0.element) }
-        return (groups, tally.unreadable.sorted().map { SkippedItem(path: $0, reason: L("The folder could not be read")) })
+        return (groups, tally.unreadable.sorted().map { SkippedItem(path: $0, reason: L("The folder could not be read")) }
+                    + tally.otherDisks.sorted().map { SkippedItem(path: $0, reason: L("This is another disk; add it as a location to scan it")) })
     }
 }

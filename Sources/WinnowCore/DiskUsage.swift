@@ -191,8 +191,8 @@ public enum DiskUsage {
         defer { buf.deallocate() }
         var out: [Entry] = []
         while true {
-            let n = getattrlistbulk(fd, &request, buf, size, 0)
-            if n < 0 { return out.isEmpty ? nil : out }
+            let n = FastWalk.bulk(fd, &request, buf, size)
+            if n < 0 { return nil } // Cut short: the part already read must not pass for the whole folder.
             if n == 0 { break }
             var p = buf
             for _ in 0..<n {

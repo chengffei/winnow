@@ -24,6 +24,10 @@ public struct ScanProgress: Equatable {
 public struct ProgressParser {
     public private(set) var progress = ScanProgress()
     public private(set) var skipped: [SkippedItem] = []
+    /// Warnings beyond the first `skippedLimit`, counted but not kept.
+    public private(set) var skippedMore = 0
+    /// A tree with hundreds of thousands of unreadable folders must not fill memory and the history file.
+    public static let skippedLimit = 5_000
     private var pending = ""
     private var inWarnings = false
 
@@ -63,6 +67,7 @@ public struct ProgressParser {
             return
         }
         if inWarnings {
+            guard skipped.count < Self.skippedLimit else { skippedMore += 1; return }
             if let m = Self.match(Self.dirWarning, line) {
                 skipped.append(SkippedItem(path: m[1], reason: m[2]))
             } else {

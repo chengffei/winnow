@@ -48,7 +48,7 @@ public struct Favorite: Codable, Identifiable, Equatable {
 
 public enum Favorites {
     public static var file: URL {
-        Store.directory.deletingLastPathComponent().appendingPathComponent("favorites.json")
+        Store.supportFolder.appendingPathComponent("favorites.json")
     }
 
     public static func load() -> [Favorite] {

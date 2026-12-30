@@ -16,6 +16,7 @@ struct ProcessSheet: View {
     @State private var running = false
     @State private var doneCount = 0
     @State private var outcome: ProcessOutcome?
+    @State private var work: Task<ProcessOutcome, Never>?
 
     /// The word typed to confirm a permanent delete, in the user's language.
     private var confirmWord: String { L("delete") }
@@ -80,9 +81,11 @@ struct ProcessSheet: View {
                 TextField(L("Type “%@” to confirm", confirmWord), text: $confirmText)
                     .textFieldStyle(.roundedBorder)
                     .padding(.leading, 44).padding(.trailing, 14).padding(.bottom, 12)
+                    .disabled(running)
             }
         }
         .card()
+        .disabled(running)
         .padding(.top, 16)
 
         VStack(alignment: .leading, spacing: 6) {
@@ -102,6 +105,9 @@ struct ProcessSheet: View {
             if model.record(id)?.config.method == .sizeName, items.contains(where: { !$0.isFolder }) {
                 CheckLine(ok: nil, text: L("Compared by size and name; file contents were not checked"))
             }
+            if action == .delete, report.comparesBeforeDeleting, items.contains(where: { !$0.isFolder }) {
+                CheckLine(ok: nil, text: L("Each file is compared in full with the kept copy right before it is deleted; large files take a while"))
+            }
         }
         .font(.callout)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -115,11 +121,10 @@ struct ProcessSheet: View {
 
         HStack {
             Spacer()
-            Button(L("Cancel")) { dismiss() }
+            Button(running ? L("Stop") : L("Cancel")) { if running { work?.cancel() } else { dismiss() } }
                 .buttonStyle(.glass)
                 .keyboardShortcut(.cancelAction)
-                .disabled(running)
-            Button(buttonTitle(items.count)) { run(items, kept: report.kept) }
+            Button(buttonTitle(items.count)) { run(report) }
                 .buttonStyle(.glassProminent)
                 .tint(action == .delete ? .red : .accentColor)
                 .keyboardShortcut(.defaultAction)
@@ -137,18 +142,23 @@ struct ProcessSheet: View {
         }
     }
 
-    private func run(_ items: [PlanItem], kept: [Int: [PlanItem]]) {
+    private func run(_ report: SafetyReport) {
         running = true
-        let act = action
+        let act = action, items = report.items
+        // Without a saved record there is nothing for the journal to be added to.
+        let journal = act == .stage && model.stores(id) ? Store.beginMoves(id) : nil
         Task {
-            let outcome = await Task.detached {
-                Processor.execute(act, items: items, kept: kept) { n in
+            let work = Task.detached {
+                Processor.execute(act, items: items, kept: report.kept, comparing: report.comparesBeforeDeleting,
+                                  journal: journal, isCancelled: { Task.isCancelled }) { n in
                     if n % 25 == 0 || n == items.count {
                         Task { @MainActor in doneCount = n }
                     }
                 }
-            }.value
-            model.mutate(id) { Processor.applyOutcome(outcome, to: &$0) }
+            }
+            self.work = work
+            let outcome = await work.value
+            model.finishCleanup(id, outcome, journal: journal)
             self.outcome = outcome
             model.noteCleanup(items: outcome.done.count)
             running = false
@@ -159,7 +169,7 @@ struct ProcessSheet: View {
     private func result(_ outcome: ProcessOutcome) -> some View {
         let count = Fmt.number(outcome.done.count)
         let freed = Fmt.bytes(outcome.done.reduce(0) { $0 + $1.size })
-        Text(outcome.failures.isEmpty ? L("Done") : L("Partly done")).font(.title3.weight(.semibold))
+        Text(outcome.failures.isEmpty && !outcome.stopped ? L("Done") : L("Partly done")).font(.title3.weight(.semibold))
         Text(action == .stage ? L("Moved %@ items to the staging folder, freeing %@.", count, freed)
              : action == .trash ? L("Moved %@ items to the Trash, freeing %@.", count, freed)
              : L("Deleted %@ items, freeing %@.", count, freed))

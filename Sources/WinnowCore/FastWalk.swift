@@ -13,6 +13,14 @@ public enum FastWalk {
     /// Folders that hold NAS housekeeping, never the user's files.
     public static let skippedFolders: Set<String> = ["@eaDir", "#recycle", "#snapshot", "@Recycle", "@Recently-Snapshot"]
 
+    /// The next entries of an open folder. Tests replace it to act like a drive that goes away halfway.
+    nonisolated(unsafe) static var bulk: (Int32, UnsafeMutableRawPointer, UnsafeMutableRawPointer, Int) -> Int32 = { fd, request, buf, size in
+        while true {
+            let n = getattrlistbulk(fd, request, buf, size, 0)
+            if n >= 0 || errno != EINTR { return n }
+        }
+    }
+
     /// Visible entries of one folder: hidden names are dropped, and packages such as .app count as files.
     public static func entries(_ dir: String) -> [Entry]? {
         let fd = open(dir, O_RDONLY | O_DIRECTORY)
@@ -26,8 +34,8 @@ public enum FastWalk {
         defer { buf.deallocate() }
         var out: [Entry] = []
         while true {
-            let n = getattrlistbulk(fd, &list, buf, size, 0)
-            if n < 0 { return out.isEmpty ? nil : out }
+            let n = bulk(fd, &list, buf, size)
+            if n < 0 { return nil } // Cut short: the part already read must not pass for the whole folder.
             if n == 0 { break }
             var p = buf
             for _ in 0..<n {
@@ -70,8 +78,8 @@ public enum FastWalk {
         defer { buf.deallocate() }
         var out: [Detail] = []
         while true {
-            let n = getattrlistbulk(fd, &list, buf, size, 0)
-            if n < 0 { return out.isEmpty ? nil : out }
+            let n = bulk(fd, &list, buf, size)
+            if n < 0 { return nil } // Cut short: the part already read must not pass for the whole folder.
             if n == 0 { break }
             var p = buf
             for _ in 0..<n {
@@ -116,9 +124,9 @@ public enum FastWalk {
 
     /// Calls `visit` for every folder under `roots`, up to `width` at once, so it must be thread-safe.
     /// `visit` returns what to collect and which subfolders to go into.
-    public static func walk<T>(_ roots: [String], width: Int = 8,
+    public static func walk<T>(_ roots: [String], width: Int = 8, unreadable: (@Sendable (String) -> Void)? = nil,
                                visit: @escaping @Sendable (_ dir: String, _ entries: [Entry]) -> (found: [T], descend: [String])) -> [T] {
-        walk(roots, width: width, list: entries, visit: visit)
+        walk(roots, width: width, list: entries, unreadable: unreadable, visit: visit)
     }
 
     /// The same walk over any listing of a folder. `unreadable` is told about folders that could not be listed;

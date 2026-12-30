@@ -52,7 +52,7 @@ struct HistoryView: View {
         }
     }
 
-    private func table(_ rows: [ScanRecord]) -> some View {
+    private func table(_ rows: [ScanSummary]) -> some View {
         Table(rows, selection: $selection) {
             TableColumn(L("Locations")) { r in
                 VStack(alignment: .leading, spacing: 2) {
@@ -99,34 +99,34 @@ struct HistoryView: View {
         }
         .tableStyle(.inset(alternatesRowBackgrounds: false))
         .contextMenu(forSelectionType: UUID.self) { ids in
-            if let id = ids.first, let r = model.record(id) {
+            if let id = ids.first, let r = model.summary(id) {
                 Button(L("Open")) { open(r) }
                 Button(L("Scan Again…")) { model.reuse(r.config) }.disabled(model.job != nil)
                 Divider()
                 Button(L("Delete This Record")) { model.deleteRecord(id) }
             }
         } primaryAction: { ids in
-            if let id = ids.first, let r = model.record(id) { open(r) }
+            if let id = ids.first, let r = model.summary(id) { open(r) }
         }
     }
 
-    private var filtered: [ScanRecord] {
+    private var filtered: [ScanSummary] {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return model.records }
         return model.records.filter { r in r.config.locations.contains { $0.path.localizedCaseInsensitiveContains(q) } }
     }
 
-    private func open(_ r: ScanRecord) {
-        model.route = .result(r.id, ResultHeader.categories(r).first ?? .duplicates)
+    private func open(_ r: ScanSummary) {
+        model.openResult(r.id, ResultHeader.categories(r).first ?? .duplicates)
     }
 
-    static func found(_ r: ScanRecord) -> String {
+    static func found(_ r: ScanSummary) -> String {
         var parts: [String] = []
         if r.config.tools.contains(.duplicates) {
-            parts.append(L("%@ groups · %@ can be freed", Fmt.number(r.groups.count), Fmt.bytes(r.reclaimable)))
+            parts.append(L("%@ groups · %@ can be freed", Fmt.number(r.groups), Fmt.bytes(r.reclaimable)))
         }
         if r.config.tools.contains(.emptyFolders) {
-            parts.append(L("%@ empty folders", Fmt.number(r.emptyFolders.count)))
+            parts.append(L("%@ empty folders", Fmt.number(r.emptyFolders)))
         }
         return parts.joined(separator: " · ")
     }
@@ -145,7 +145,7 @@ struct ResultChrome: ViewModifier {
     let category: Category
 
     func body(content: Content) -> some View {
-        if let r = model.record(id) {
+        if let r = model.summary(id) {
             let cats = ResultHeader.categories(r)
             content
                 .navigationTitle(r.config.title)
@@ -185,11 +185,11 @@ struct ResultChrome: ViewModifier {
 
 /// Names and counts of one scan's result lists.
 enum ResultHeader {
-    static func categories(_ r: ScanRecord) -> [Category] {
+    static func categories(_ r: ScanSummary) -> [Category] {
         var out: [Category] = []
         if r.config.tools.contains(.duplicates) { out.append(.duplicates) }
         if r.config.tools.contains(.emptyFolders) { out.append(.emptyFolders) }
-        if !r.skipped.isEmpty { out.append(.skipped) }
+        if r.skipped > 0 { out.append(.skipped) }
         return out
     }
 
@@ -201,11 +201,11 @@ enum ResultHeader {
         }
     }
 
-    static func count(_ c: Category, _ r: ScanRecord) -> Int {
+    static func count(_ c: Category, _ r: ScanSummary) -> Int {
         switch c {
-        case .duplicates: return r.groups.count
-        case .emptyFolders: return r.emptyFolders.count
-        case .skipped: return r.skipped.count
+        case .duplicates: return r.groups
+        case .emptyFolders: return r.emptyFolders
+        case .skipped: return r.skipped
         }
     }
 }

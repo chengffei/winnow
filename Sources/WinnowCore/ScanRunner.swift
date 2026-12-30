@@ -33,6 +33,8 @@ public final class ScanRunner: @unchecked Sendable {
     private let lock = NSLock()
     private var process: Process?
     private var cancelled = false
+    /// Tests use this to press Stop at the last moment before the engine starts.
+    var beforeLaunch: (() -> Void)?
 
     public init() {}
 
@@ -69,9 +71,9 @@ public final class ScanRunner: @unchecked Sendable {
                 args += ["-x", exts.joined(separator: ",")]
             }
             args += options.useCache ? ["-u"] : ["-H"]
-            return args + ["-p", output, "-N", "-W"]
+            return args + ["-C", output, "-N", "-W"]
         case .emptyFolders:
-            return ["empty-folders"] + dirs + excludes + ["-p", output, "-N"]
+            return ["empty-folders"] + dirs + excludes + ["-C", output, "-N"]
         }
     }
 
@@ -92,7 +94,7 @@ public final class ScanRunner: @unchecked Sendable {
         defer { try? FileManager.default.removeItem(at: work) }
 
         var record = ScanRecord(config: config)
-        var skipped: [SkippedItem] = []
+        var skipped: [SkippedItem] = [], more = 0
         if config.tools.contains(.duplicates), config.method == .sizeName {
             // Size and name need no reading of contents, so the engine is skipped: see QuickScan.
             let scanned = config
@@ -110,29 +112,36 @@ public final class ScanRunner: @unchecked Sendable {
         } else if config.tools.contains(.duplicates) {
             let out = work.appendingPathComponent("dup.json")
             let args = Self.arguments(.duplicates, config: config, options: options, output: out.path)
-            skipped += try await execute(cli, args, output: out, stage: .collecting, onProgress: onProgress)
+            let warned = try await execute(cli, args, output: out, stage: .collecting, onProgress: onProgress)
+            skipped += warned.items
+            more += warned.more
+            record.usedCache = options.useCache
             if FileManager.default.fileExists(atPath: out.path) {
-                record.groups = try ResultParser.duplicates(Data(contentsOf: out), config: config)
+                record.groups = try ResultParser.duplicates(Data(contentsOf: out, options: .mappedIfSafe), config: config)
             }
         }
         if config.tools.contains(.emptyFolders) {
             let out = work.appendingPathComponent("empty.json")
             let args = Self.arguments(.emptyFolders, config: config, options: options, output: out.path)
-            skipped += try await execute(cli, args, output: out, stage: .emptyFolders, onProgress: onProgress)
+            let warned = try await execute(cli, args, output: out, stage: .emptyFolders, onProgress: onProgress)
+            skipped += warned.items
+            more = max(more, warned.more) // Both tools stumble over the same folders.
             if FileManager.default.fileExists(atPath: out.path) {
                 record.emptyFolders = try ResultParser.emptyFolders(Data(contentsOf: out), config: config)
             }
         }
 
         var seen = Set<SkippedItem>()
-        record.skipped = skipped.filter { seen.insert($0).inserted }
+        skipped = skipped.filter { seen.insert($0).inserted }
+        record.skipped = Array(skipped.prefix(ProgressParser.skippedLimit))
+        if skipped.count + more > record.skipped.count { record.skippedTotal = skipped.count + more }
         record.date = Date()
         Marking.apply(.oldest, to: &record)
         return record
     }
 
     private func execute(_ cli: URL, _ args: [String], output: URL, stage: ScanProgress.Stage,
-                         onProgress: @escaping (ScanProgress) -> Void) async throws -> [SkippedItem] {
+                         onProgress: @escaping (ScanProgress) -> Void) async throws -> (items: [SkippedItem], more: Int) {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/script")
         p.arguments = ["-q", "/dev/null", cli.path] + args
@@ -153,19 +162,21 @@ public final class ScanRunner: @unchecked Sendable {
             if let progress = state.feed(data) { onProgress(progress) }
         }
 
-        let alreadyCancelled = lock.withLock { () -> Bool in
-            if !cancelled { process = p }
-            return cancelled
-        }
-        if alreadyCancelled { throw CancellationError() }
-
+        beforeLaunch?()
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             p.terminationHandler = { _ in cont.resume() }
-            do { try p.run() } catch { cont.resume(throwing: error) }
+            // Started under the lock, so Stop comes either before, and nothing starts, or after, and finds it running.
+            do {
+                try lock.withLock {
+                    if cancelled { throw CancellationError() }
+                    try p.run()
+                    process = p
+                }
+            } catch { cont.resume(throwing: error) }
         }
         pipe.fileHandleForReading.readabilityHandler = nil
         if let rest = try? pipe.fileHandleForReading.readToEnd(), let progress = state.feed(rest) { onProgress(progress) }
-        let (finalProgress, skipped, lastText) = state.finish()
+        let (finalProgress, skipped, more, lastText) = state.finish()
         onProgress(finalProgress)
         let tail = lastText
 
@@ -178,7 +189,7 @@ public final class ScanRunner: @unchecked Sendable {
         if p.terminationStatus != 0 && !FileManager.default.fileExists(atPath: output.path) {
             throw ScanError.failed(tail.isEmpty ? L("exit code %ld", Int(p.terminationStatus)) : tail)
         }
-        return skipped
+        return (skipped, more)
     }
 }
 
@@ -207,11 +218,11 @@ private final class ParserBox {
         return parser.progress
     }
 
-    func finish() -> (ScanProgress, [SkippedItem], String) {
+    func finish() -> (ScanProgress, [SkippedItem], Int, String) {
         lock.lock(); defer { lock.unlock() }
         parser.feed(String(decoding: buffer, as: UTF8.self))
         parser.finish()
         buffer = Data()
-        return (parser.progress, parser.skipped, recent.suffix(3).joined(separator: " "))
+        return (parser.progress, parser.skipped, parser.skippedMore, recent.suffix(3).joined(separator: " "))
     }
 }

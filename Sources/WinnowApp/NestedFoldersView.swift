@@ -13,8 +13,14 @@ struct NestedFoldersView: View {
     @AppStorage("nestedMaxFiles") private var maxFiles = 1
     @AppStorage("nestedRename") private var rename = false
     @AppStorage("nestedSetAside") private var setAside = true
+    /// Finding, moving or undoing.
     @State private var busy = false
-    @State private var lastBatch = Unnester.loadLast()
+    /// Moving or undoing; what is looked for cannot change meanwhile.
+    @State private var moving = false
+    @State private var turns = Turns()
+    /// Folders the last search could not read.
+    @State private var unreadable = 0
+    @State private var lastBatch = Unnester.undoLog().load()
     @State private var message: String?
     @State private var selection = Set<String>()
 
@@ -54,7 +60,8 @@ struct NestedFoldersView: View {
                 HStack(spacing: 20) {
                     Stepper(L("Folders holding only files count, up to: %ld", maxFiles), value: $maxFiles, in: 0...50)
                         .fixedSize()
-                        .onChange(of: maxFiles) { if searched { find() } }
+                        .disabled(moving)
+                        .onChange(of: maxFiles) { if searched || busy { find() } }
                     Spacer()
                     FavoriteButton(suggested: FavoriteButton.name(for: folders), disabled: folders.isEmpty) {
                         var favorite = Favorite(kind: .nested)
@@ -96,7 +103,8 @@ struct NestedFoldersView: View {
                 setInclude(Set(items.map(\.id)), v)
             }
             if !lastBatch.isEmpty {
-                Button(L("Undo Last Move (%ld)", lastBatch.moves.count), action: undo)
+                Button(L("Undo Last Move (%ld)", lastBatch.undoable), action: undo)
+                    .disabled(busy)
             }
             Menu(destination.map { L("To: %@", Paths.displayName($0)) } ?? L("To: Same Place as the Folder")) {
                 Button(L("Same Place as the Folder")) { destination = nil }
@@ -159,8 +167,9 @@ struct NestedFoldersView: View {
     }
 
     private var footerText: String {
-        guard searched, !items.isEmpty else { return L("Items are moved, not copied. Undo puts them back.") }
-        return L("%ld folders found.", items.count)
+        let missed = searched && unreadable > 0 ? " " + L("%ld folders could not be read.", unreadable) : ""
+        guard searched, !items.isEmpty else { return L("Items are moved, not copied. Undo puts them back.") + missed }
+        return L("%ld folders found.", items.count) + missed
     }
 
     /// Selects in Finder what each folder holds; if that has moved since, the nearest folder still there.
@@ -180,7 +189,9 @@ struct NestedFoldersView: View {
         if count(.changed) > 0 { parts.append(L("%ld changed since they were found", count(.changed))) }
         if count(.nameTaken) > 0 { parts.append(L("%ld would take a name already in use", count(.nameTaken))) }
         if count(.refused) > 0 { parts.append(L("%ld the drive refused to move, perhaps because a file is open", count(.refused))) }
-        return moved + " " + L("Skipped %ld folders: %@.", batch.failures.count, joinedList(parts))
+        let skipped = moved + " " + L("Skipped %ld folders: %@.", batch.failures.count, joinedList(parts))
+        guard let stranded = batch.stranded, let first = stranded.first else { return skipped }
+        return L("%ld items could not be put back and are now at %@. Undo tries again.", stranded.count, first.to) + " " + skipped
     }
 
     private func includeBinding(_ outer: String) -> Binding<Bool> {
@@ -194,11 +205,22 @@ struct NestedFoldersView: View {
     }
 
     private func find() {
-        let roots = folders, limit = maxFiles
-        busy = true
         message = nil
+        search()
+    }
+
+    private func search() {
+        let roots = folders, limit = maxFiles, turn = turns.next()
+        busy = true
         Task {
-            items = await Task.detached { Unnester.plan(roots: roots, maxFiles: limit) }.value
+            let missed = Tally()
+            let found = await Task.detached {
+                Unnester.plan(roots: roots, maxFiles: limit, unreadable: { _ in missed.add() })
+            }.value
+            // The limit changed and a newer search is on its way: this answer is for the old one.
+            guard turns.isLatest(turn) else { return }
+            items = found
+            unreadable = missed.count
             searched = true
             busy = false
         }
@@ -216,14 +238,20 @@ struct NestedFoldersView: View {
     private func move() {
         let chosen = included, trash = trashEmptied, destination = destination, rename = rename, aside = setAside
         busy = true
+        moving = true
         Task {
-            let batch = await Task.detached { Unnester.apply(chosen, to: destination, trashEmptied: trash, rename: rename, setAside: aside) }.value
-            lastBatch = batch
-            Unnester.saveLast(batch)
+            let batch = await Task.detached {
+                let log = Unnester.undoLog(), journal = log.begin()
+                let batch = Unnester.apply(chosen, to: destination, trashEmptied: trash, rename: rename, setAside: aside, journal: journal)
+                log.finish(journal, batch)
+                return batch
+            }.value
+            if !batch.isEmpty { lastBatch = batch }
             message = Self.summary(batch)
             let done = Set(batch.moves.map(\.from))
             items.removeAll { done.contains($0.inner) }
             busy = false
+            moving = false
             model.noteCleanup(items: batch.moves.count)
         }
     }
@@ -231,15 +259,21 @@ struct NestedFoldersView: View {
     private func undo() {
         let batch = lastBatch
         busy = true
+        moving = true
         Task {
-            let outcome = await Task.detached { Unnester.undo(batch) }.value
-            lastBatch = Unnester.Batch()
-            Unnester.saveLast(lastBatch)
+            let outcome = await Task.detached {
+                let log = Unnester.undoLog(), journal = log.beginUndo(batch)
+                let outcome = Unnester.undo(batch, journal: journal)
+                log.finishUndo(journal, of: batch, left: outcome.left)
+                return outcome
+            }.value
+            lastBatch = outcome.left
             message = outcome.failures.isEmpty
                 ? L("Moved %ld items back.", outcome.done.count)
                 : L("Moved %ld items back; %ld could not be restored.", outcome.done.count, outcome.failures.count)
             busy = false
-            if searched { find() }
+            moving = false
+            if searched { search() }
         }
     }
 }

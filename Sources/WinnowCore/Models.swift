@@ -180,6 +180,11 @@ public struct ScanRecord: Codable, Identifiable {
     public var rule: AutoRule
     /// Items moved to a staging folder, kept so they can be put back.
     public var moves: [Move]
+    /// How many items could not be read, when that is more than `skipped` lists.
+    public var skippedTotal: Int?
+    /// Whether the engine could take fingerprints from an earlier scan instead of reading the files.
+    /// Absent in older records, which count as if it could.
+    public var usedCache: Bool?
 
     public init(id: UUID = UUID(), date: Date = Date(), config: ScanConfig, groups: [DupGroup] = [],
                 emptyFolders: [EmptyFolder] = [], skipped: [SkippedItem] = [], rule: AutoRule = .oldest, moves: [Move] = []) {
@@ -197,6 +202,27 @@ public struct ScanRecord: Codable, Identifiable {
     public var markedFolders: Int { emptyFolders.reduce(0) { $0 + ($1.mark == .delete ? 1 : 0) } }
     public var reclaimable: UInt64 { groups.reduce(0) { $0 + $1.reclaimable } }
     public var potential: UInt64 { groups.reduce(0) { $0 + $1.potential } }
+}
+
+/// What the History page shows of a scan, so the full results need not be in memory.
+public struct ScanSummary: Codable, Identifiable, Equatable {
+    public var id: UUID
+    public var date: Date
+    public var config: ScanConfig
+    public var groups: Int
+    public var emptyFolders: Int
+    public var skipped: Int
+    public var reclaimable: UInt64
+
+    public init(_ record: ScanRecord) {
+        id = record.id
+        date = record.date
+        config = record.config
+        groups = record.groups.count
+        emptyFolders = record.emptyFolders.count
+        skipped = max(record.skippedTotal ?? 0, record.skipped.count)
+        reclaimable = record.reclaimable
+    }
 }
 
 public enum Paths {

@@ -12,7 +12,11 @@ struct RenameView: View {
     @State private var items: [Renamer.Item]
     @State private var searchedTexts: [String]?
     @State private var searching = false
-    @State private var lastBatch: [Renamer.Move] = Renamer.loadLast()
+    /// Renaming or undoing.
+    @State private var working = false
+    /// Folders the last search could not read.
+    @State private var unreadable = 0
+    @State private var lastBatch: [Renamer.Move] = Renamer.undoLog().load()
     @State private var message: String?
     @State private var selection = Set<String>()
     @State private var suggesting = false
@@ -59,10 +63,11 @@ struct RenameView: View {
                            disabled: items.isEmpty) { v in setInclude(Set(items.map(\.id)), v) }
             if !lastBatch.isEmpty {
                 Button(L("Undo Last Rename (%ld)", lastBatch.count), action: undo)
+                    .disabled(searching || working)
             }
             Button(L("Rename %ld Files", included.count), action: rename)
                 .buttonStyle(.glassProminent)
-                .disabled(included.isEmpty || searching)
+                .disabled(included.isEmpty || searching || working)
         }
         .navigationTitle(L("Remove Text from Names"))
         .onChange(of: texts) { _, new in
@@ -99,7 +104,7 @@ struct RenameView: View {
                 Button(L("Find Files"), action: find)
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.capsule)
-                    .disabled(folders.isEmpty || (texts.isEmpty && text.isEmpty) || searching)
+                    .disabled(folders.isEmpty || (texts.isEmpty && text.isEmpty) || searching || working)
             }
             if !texts.isEmpty {
                 FlowLayout(spacing: 6) {
@@ -125,7 +130,7 @@ struct RenameView: View {
     }
 
     @ViewBuilder private var results: some View {
-        if searching {
+        if searching || working {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let searched = searchedTexts, items.isEmpty {
             ContentUnavailableView(L("No Matches"), systemImage: "magnifyingglass",
@@ -177,10 +182,11 @@ struct RenameView: View {
     }
 
     private var footerText: String {
-        guard searchedTexts != nil, !items.isEmpty else { return L("Files are renamed in place. Undo puts the old names back.") }
+        let missed = searchedTexts != nil && unreadable > 0 ? " " + L("%ld folders could not be read.", unreadable) : ""
+        guard searchedTexts != nil, !items.isEmpty else { return L("Files are renamed in place. Undo puts the old names back.") + missed }
         let blocked = items.filter { $0.problem != nil }.count
-        return blocked == 0 ? L("%ld files found.", items.count)
-                            : L("%ld files found; %ld are left out because of a name problem.", items.count, blocked)
+        return (blocked == 0 ? L("%ld files found.", items.count)
+                             : L("%ld files found; %ld are left out because of a name problem.", items.count, blocked)) + missed
     }
 
     private func showInFinder(_ paths: Set<String>) { Finder.show(Array(paths)) }
@@ -256,37 +262,62 @@ struct RenameView: View {
 
     private func find() {
         addTyped()
+        message = nil
+        search()
+    }
+
+    private func search() {
         guard !folders.isEmpty, !texts.isEmpty else { return }
         let roots = folders, needles = texts, deep = subfolders
         searching = true
-        message = nil
         Task {
-            let found = await Task.detached { Renamer.plan(roots: roots, texts: needles, subfolders: deep) }.value
-            items = found
+            let missed = Tally()
+            items = await Task.detached {
+                Renamer.plan(roots: roots, texts: needles, subfolders: deep, unreadable: { _ in missed.add() })
+            }.value
+            unreadable = missed.count
             searchedTexts = needles
             searching = false
         }
     }
 
     private func rename() {
-        let outcome = Renamer.apply(included)
-        lastBatch = outcome.done
-        Renamer.saveLast(outcome.done)
-        message = outcome.failures.isEmpty
-            ? L("Renamed %ld files.", outcome.done.count)
-            : L("Renamed %ld files; %ld were skipped because they changed or the name was taken.", outcome.done.count, outcome.failures.count)
-        let done = Set(outcome.done.map(\.from))
-        items.removeAll { done.contains($0.path) }
+        let chosen = included
+        working = true
+        Task {
+            let outcome = await Task.detached {
+                let log = Renamer.undoLog(), journal = log.begin()
+                let outcome = Renamer.apply(chosen, journal: journal)
+                log.finish(journal, outcome.done)
+                return outcome
+            }.value
+            if !outcome.done.isEmpty { lastBatch = outcome.done }
+            message = outcome.failures.isEmpty
+                ? L("Renamed %ld files.", outcome.done.count)
+                : L("Renamed %ld files; %ld were skipped because they changed or the name was taken.", outcome.done.count, outcome.failures.count)
+            let done = Set(outcome.done.map(\.from))
+            items.removeAll { done.contains($0.path) }
+            working = false
+        }
     }
 
     private func undo() {
-        let outcome = Renamer.undo(lastBatch)
-        lastBatch = []
-        Renamer.saveLast([])
-        message = outcome.failures.isEmpty
-            ? L("Restored %ld names.", outcome.done.count)
-            : L("Restored %ld names; %ld could not be restored.", outcome.done.count, outcome.failures.count)
-        if searchedTexts != nil { find() }
+        let batch = lastBatch
+        working = true
+        Task {
+            let outcome = await Task.detached {
+                let log = Renamer.undoLog(), journal = log.beginUndo(batch)
+                let outcome = Renamer.undo(batch, journal: journal)
+                log.finishUndo(journal, of: batch, left: outcome.left)
+                return outcome
+            }.value
+            lastBatch = outcome.left
+            message = outcome.failures.isEmpty
+                ? L("Restored %ld names.", outcome.done.count)
+                : L("Restored %ld names; %ld could not be restored.", outcome.done.count, outcome.failures.count)
+            working = false
+            if searchedTexts != nil { search() }
+        }
     }
 }
 

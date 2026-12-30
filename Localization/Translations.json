@@ -323,6 +323,15 @@
   "de": "%ld Ordner gelesen, bisher %@ …",
   "es": "%ld carpetas leídas, %@ hasta ahora…"
  },
+ "%ld items could not be put back and are now at %@. Undo tries again.": {
+  "zh-Hans": "%ld 项没能放回原处，现在在 %@。点撤销可以再试一次。",
+  "zh-Hant": "%ld 項沒能放回原處，現在在 %@。點還原可以再試一次。",
+  "ja": "%ld 項目を元の場所に戻せず、現在 %@ にあります。取り消しでもう一度試せます。",
+  "ko": "%ld개 항목을 제자리로 되돌리지 못해 지금 %@에 있습니다. 취소를 누르면 다시 시도합니다.",
+  "fr": "%ld éléments n’ont pas pu être remis en place et se trouvent maintenant ici : %@. Annuler permet de réessayer.",
+  "de": "%ld Objekte ließen sich nicht zurücklegen und liegen jetzt unter %@. Widerrufen versucht es erneut.",
+  "es": "%ld elementos no se pudieron devolver y ahora están en %@. Deshacer lo intenta de nuevo."
+ },
  "%ld set aside": {
   "de": "%ld beiseitegelegt",
   "es": "%ld apartados",
@@ -1025,6 +1034,15 @@
   "zh-Hans": "重复文件",
   "zh-Hant": "重複檔案"
  },
+ "Each file is compared in full with the kept copy right before it is deleted; large files take a while": {
+  "zh-Hans": "每个文件删除前会和保留的那份完整比对一次内容，大文件需要一些时间",
+  "zh-Hant": "每個檔案刪除前會和保留的那份完整比對一次內容，大檔案需要一些時間",
+  "ja": "削除の直前に、各ファイルの内容を残すコピーと最後まで比較します。大きなファイルは時間がかかります",
+  "ko": "삭제 직전에 각 파일의 전체 내용을 남길 사본과 비교합니다. 큰 파일은 시간이 걸립니다",
+  "fr": "Chaque fichier est comparé intégralement à la copie gardée juste avant sa suppression ; les gros fichiers prennent du temps",
+  "de": "Jede Datei wird direkt vor dem Löschen vollständig mit der behaltenen Kopie verglichen; große Dateien brauchen etwas Zeit",
+  "es": "Cada archivo se compara por completo con la copia conservada justo antes de eliminarlo; los archivos grandes tardan un poco"
+ },
  "Each item keeps its extension. Several files from one folder are numbered: Name 1, Name 2.": {
   "de": "Die Endung bleibt. Mehrere Dateien aus einem Ordner werden nummeriert: Name 1, Name 2.",
   "es": "Se conserva la extensión. Varios archivos de una carpeta se numeran: Nombre 1, Nombre 2.",
@@ -1420,6 +1438,15 @@
   "ko": "각 드라이브 최상위의 날짜가 붙은 '%@…' 폴더로 원래 폴더 구조를 유지한 채 옮깁니다. 이 Mac 디스크의 항목은 홈 폴더로 갑니다. 확인 후 직접 삭제하거나 한 번에 되돌릴 수 있습니다.",
   "zh-Hans": "放进所在磁盘顶层带日期的「%@…」文件夹，保留原目录结构。本机磁盘上的放在个人文件夹里。确认没问题后再手动删，也可以一键还原。",
   "zh-Hant": "放進所在磁碟頂層帶日期的「%@…」資料夾，保留原目錄結構。本機磁碟上的放在個人資料夾裡。確認沒問題後再手動刪，也可以一鍵還原。"
+ },
+ "Its content is not the same as the kept copy’s": {
+  "zh-Hans": "内容和保留的那份不一样",
+  "zh-Hant": "內容和保留的那份不一樣",
+  "ja": "残すコピーと内容が一致しません",
+  "ko": "남길 사본과 내용이 다릅니다",
+  "fr": "Son contenu diffère de celui de la copie gardée",
+  "de": "Der Inhalt stimmt nicht mit der behaltenen Kopie überein",
+  "es": "Su contenido no coincide con el de la copia conservada"
  },
  "Keep": {
   "de": "Behalten",
@@ -2735,6 +2762,15 @@
   "zh-Hans": "很多文件名共有的文字。勾选其中要删掉的。",
   "zh-Hant": "很多檔名共有的文字。勾選其中要刪掉的。"
  },
+ "The first %ld of %ld are listed.": {
+  "zh-Hans": "只列出前 %ld 项，共 %ld 项。",
+  "zh-Hant": "只列出前 %ld 項，共 %ld 項。",
+  "ja": "先頭の %ld 件を表示しています（全 %ld 件）。",
+  "ko": "처음 %ld개만 표시합니다(전체 %ld개).",
+  "fr": "Seuls les %ld premiers sur %ld sont affichés.",
+  "de": "Die ersten %ld von %ld werden angezeigt.",
+  "es": "Se muestran los primeros %ld de %ld."
+ },
  "The folder could not be read": {
   "de": "Der Ordner konnte nicht gelesen werden",
   "es": "No se pudo leer la carpeta",
@@ -2860,6 +2896,15 @@
   "ko": "이 그룹에는 '비교 전용' 위치의 사본이 있습니다. 그 사본을 남기고 나머지는 모두 표시합니다.",
   "zh-Hans": "这组有「只作对照」位置里的副本，以它为准，其余副本都标记删除。",
   "zh-Hant": "這組有「只作對照」位置裡的副本，以它為準，其餘副本都標記刪除。"
+ },
+ "This is another disk; add it as a location to scan it": {
+  "zh-Hans": "这是另一个磁盘，要扫描请把它加为位置",
+  "zh-Hant": "這是另一個磁碟，要掃描請把它加為位置",
+  "ja": "別のディスクです。スキャンするには場所として追加してください",
+  "ko": "다른 디스크입니다. 스캔하려면 위치로 추가하세요",
+  "fr": "C’est un autre disque ; ajoutez-le comme emplacement pour l’analyser",
+  "de": "Das ist ein anderes Laufwerk; füge es als Ort hinzu, um es zu scannen",
+  "es": "Es otro disco; añádelo como ubicación para analizarlo"
  },
  "This record was deleted": {
   "de": "Dieser Eintrag wurde gelöscht",

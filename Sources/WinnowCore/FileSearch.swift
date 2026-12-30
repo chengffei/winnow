@@ -55,8 +55,8 @@ public enum FileSearch {
     }
 
     /// Every visible file under `roots`. Hidden files, package contents and NAS housekeeping folders are left out.
-    public static func index(roots: [String], subfolders: Bool = true) -> [File] {
-        let paths = FastWalk.walk(roots) { dir, entries -> (found: [String], descend: [String]) in
+    public static func index(roots: [String], subfolders: Bool = true, unreadable: (@Sendable (String) -> Void)? = nil) -> [File] {
+        let paths = FastWalk.walk(roots, unreadable: unreadable) { dir, entries -> (found: [String], descend: [String]) in
             (entries.filter { !$0.isFolder }.map { dir + "/" + $0.name },
              subfolders ? entries.filter { $0.isFolder && !FastWalk.skippedFolders.contains($0.name) }.map { dir + "/" + $0.name } : [])
         }
@@ -69,7 +69,7 @@ public enum FileSearch {
 
     /// Moves files into `destination`. A name already there gets a number, as Finder's Keep Both does:
     /// "a.mkv" becomes "a 2.mkv". Files already in the destination are left alone and not reported.
-    public static func move(_ paths: [String], to destination: String) -> Renamer.Outcome {
+    public static func move(_ paths: [String], to destination: String, journal: UndoJournal? = nil) -> Renamer.Outcome {
         var outcome = Renamer.Outcome()
         let fm = FileManager.default
         for path in paths {
@@ -84,10 +84,12 @@ public enum FileSearch {
                 target = (destination as NSString).appendingPathComponent(ext.isEmpty ? "\(stem) \(n)" : "\(stem) \(n).\(ext)")
                 n += 1
             }
+            journal?.will(path, target)
             do {
                 try fm.moveItem(atPath: path, toPath: target)
                 outcome.done.append(Renamer.Move(from: path, to: target))
             } catch {
+                journal?.undone(path, target)
                 outcome.failures.append(path)
             }
         }
@@ -96,17 +98,20 @@ public enum FileSearch {
 
     /// Moves files to a dated staging folder at the top of their drive, keeping their folder structure,
     /// the way removed duplicates are staged. Nothing is deleted.
-    public static func setAside(_ paths: [String], date: Date = Date(), home: String = NSHomeDirectory()) -> Renamer.Outcome {
+    public static func setAside(_ paths: [String], date: Date = Date(), home: String = NSHomeDirectory(),
+                                journal: UndoJournal? = nil) -> Renamer.Outcome {
         var outcome = Renamer.Outcome()
         let fm = FileManager.default
         for path in paths {
             guard fm.fileExists(atPath: path) else { outcome.failures.append(path); continue }
             let target = Processor.freeName(Processor.stagingTarget(for: path, date: date, home: home).target)
+            journal?.will(path, target)
             do {
                 try fm.createDirectory(atPath: (target as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
                 try fm.moveItem(atPath: path, toPath: target)
                 outcome.done.append(Renamer.Move(from: path, to: target))
             } catch {
+                journal?.undone(path, target)
                 outcome.failures.append(path)
             }
         }
@@ -115,19 +120,7 @@ public enum FileSearch {
 
     // MARK: Last batch on disk
 
-    public static var logFile: URL {
-        Store.directory.deletingLastPathComponent().appendingPathComponent("last-search-move.json")
-    }
-
-    public static func saveLast(_ moves: [Renamer.Move]) {
-        let url = logFile
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if moves.isEmpty { try? FileManager.default.removeItem(at: url); return }
-        if let data = try? JSONEncoder().encode(moves) { try? data.write(to: url, options: .atomic) }
-    }
-
-    public static func loadLast() -> [Renamer.Move] {
-        guard let data = try? Data(contentsOf: logFile) else { return [] }
-        return (try? JSONDecoder().decode([Renamer.Move].self, from: data)) ?? []
+    public static func undoLog(in folder: URL = Store.supportFolder) -> UndoLog<[Renamer.Move]> {
+        UndoLog(file: folder.appendingPathComponent("last-search-move.json"))
     }
 }

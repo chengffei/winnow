@@ -75,7 +75,7 @@ enum Snapshot {
             model.route = .space
             root = AnyView(NavigationSplitView { Sidebar() } detail: { SpaceView(folders: [NSHomeDirectory()], demo: Demo.space()) }.environment(model))
         case "history":
-            model.records = Demo.history(record)
+            model.show(Demo.history(record))
             model.route = .history
             root = AnyView(ContentView().environment(model))
         case "empty":
@@ -133,7 +133,7 @@ enum Demo {
         if ProcessInfo.processInfo.environment["WINNOW_STAR_PROMPT"] != nil { model.previewStarPrompt() }
         switch screen {
         case "scanning": model.job = job(); model.route = .scanning
-        case "history": model.records = history(record); model.route = .history
+        case "history": model.show(history(record)); model.route = .history
         case "empty": model.route = .result(record.id, .emptyFolders)
         case "dups": model.route = .result(record.id, .duplicates)
         case "rename": model.route = .rename
