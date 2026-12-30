@@ -16,7 +16,7 @@ curl -fsSL https://raw.githubusercontent.com/chengffei/winnow/main/install.sh | 
 
 The [script](install.sh) downloads the latest release (the Apple silicon build on Apple silicon, the universal one on Intel), checks its SHA-256, code signature, bundle ID and developer team, and puts Winnow in Applications. Downloads made this way are not quarantined, so macOS opens Winnow without a warning.
 
-**Or download the disk image**: [Winnow-0.5.2.dmg](https://github.com/chengffei/winnow/releases/download/v0.5.2/Winnow-0.5.2.dmg) runs on any Mac; [Winnow-0.5.2-AppleSilicon.dmg](https://github.com/chengffei/winnow/releases/download/v0.5.2/Winnow-0.5.2-AppleSilicon.dmg) is smaller and runs only on Apple silicon. Drag Winnow into Applications. Winnow is signed but not notarized, so macOS blocks the first launch: open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*.
+**Or download the disk image**: [Winnow-0.5.1.dmg](https://github.com/chengffei/winnow/releases/download/v0.5.1/Winnow-0.5.1.dmg) runs on any Mac; [Winnow-0.5.1-AppleSilicon.dmg](https://github.com/chengffei/winnow/releases/download/v0.5.1/Winnow-0.5.1-AppleSilicon.dmg) is smaller and runs only on Apple silicon. Drag Winnow into Applications. Winnow is signed but not notarized, so macOS blocks the first launch: open it, close the warning, then click **Open Anyway** in *System Settings › Privacy & Security*.
 
 To scan folders macOS protects (Desktop, Documents, other apps' data), give Winnow **Full Disk Access** in *System Settings › Privacy & Security*. Winnow lists every folder it could not read.
 
